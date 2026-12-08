@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayPal Mobile Onboarding Redesign — Case Study</title>
+
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-pro.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/case-study.css">
+    <style>
+        .hero-shot { width: 30%; min-width: 260px; margin: 0 auto 120px; }
+        .ba-head, .ba-row { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 0; align-items: stretch; }
+        .ba-head { margin: 32px 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+        .ba-head span:last-child { grid-column: 3; color: var(--ink); }
+        .ba-rows { display: grid; gap: 12px; }
+        .ba-card { border-radius: 16px; padding: 20px 24px; }
+        .ba-card h4 { font-size: 16px; line-height: 1.3; font-weight: 600; margin: 0 0 6px; color: inherit !important; }
+        .ba-card p { font-size: 14px; line-height: 1.55; margin: 0; }
+        .ba-card.before { background: var(--soft); border: 1px solid var(--line); color: var(--ink); }
+        .ba-card.before p { color: var(--mute); }
+        .ba-card.after { background: #000; color: #fff; }
+        .ba-card.after p { color: #c9c9d0; }
+        .ba-arrow { display: grid; place-items: center; font-size: 20px; color: var(--mute); }
+        .ba-note { margin-top: 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 18px 24px; font-size: 14px; line-height: 1.55; color: var(--mute); }
+        .ba-note b { color: var(--ink); font-weight: 600; }
+        @media (max-width: 900px) { .hero-shot { width: 60%; } .ba-head { display: none; } .ba-row { grid-template-columns: 1fr; } .ba-arrow { transform: rotate(90deg); padding: 6px 0; } }
+        .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .before-after .tag-l { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin: 0 0 10px; }
+        .refl { text-align: center; }
+        .refl .sec-head { display: block; margin-bottom: 28px; }
+        .refl .para { margin-left: auto; margin-right: auto; max-width: 36em; }
+        @media (max-width: 900px) { .before-after { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body class="body-wrapper body-about-us" id="top">
+    <nav class="dock" id="dock" aria-label="Sections">
+        <a href="#top" class="on">Overview</a>
+        <a href="#background">Background</a>
+        <a href="#research">Research</a>
+        <a href="#solution">Solution</a>
+        <a href="#redesign">Redesign</a>
+        <a href="#reflections">Reflections</a>
+    </nav>
+
+    <main>
+        <section class="page-title-area">
+            <div class="container large">
+                <div class="page-title-area-inner section-spacing-top">
+                    <div class="page-title-wrapper">
+                        <h2 class="page-title long">PayPal Mobile Onboarding Redesign</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="work-details-area">
+            <div class="work-details-area-inner">
+
+                <!-- OVERVIEW -->
+                <div class="wrap overview">
+                    <div class="tags">
+                        <span class="tag"><b>Type</b> iOS mobile app</span>
+                        <span class="tag"><b>Role</b> UI/UX designer</span>
+                        <span class="tag"><b>Duration</b> 2 Weeks</span>
+                    </div>
+
+                    <div class="about">
+                        <p class="label">About this project</p>
+                        <p class="lead">This project <span class="m">reimagines PayPal’s mobile onboarding experience, focusing on</span> streamlining identity verification <span class="m">with biometric authentication.</span></p>
+                        <p class="more">By combining user research, competitive analysis, and UX best practices, I redesigned the flow to reduce friction, improve feedback, and build user trust—creating a faster, more intuitive, and user-friendly verification process.</p>
+                        <div class="link-row">
+                            <a class="btn-dark" href="#research">View Research</a>
+                            <a class="btn-dark" href="#solution">View Solutions</a>
+                            <a class="btn-dark" href="#redesign">View Redesign</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wrap">
+
+                    <figure class="tile reveal hero-shot">
+                        <span class="img plain" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/verification.png" alt="PayPal redesigned ID photo and liveness capture screens"></span>
+                    </figure>
+
+                    <!-- 01 BACKGROUND -->
+                    <div class="block reveal" id="background">
+                        <div class="sec-head">
+                            <h2><span class="num">01/</span> Project background</h2>
+                            <p>Multiple manual steps, low conversion. The current PayPal mobile verification onboarding flow requires multiple manual steps, which lead to frustration and drop-offs. The conversion maintaining at 30-35%.</p>
+                            <p>To understand why the conversion rate remained low, I conducted in-depth research to uncover the reasons…</p>
+                        </div>
+                    </div>
+
+                    <!-- 02 FOUR STEPS -->
+                    <div class="part reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">02/</span> The core experience</h2>
+                            <p>Four fundamental steps.</p>
+                        </div>
+                        <div class="cards" style="--n: 4;">
+                            <div class="card c1" style="min-height: 340px;">
+                                <p class="step">Step 01</p>
+                                <h3>Consent</h3>
+                                <p>Customer learn what are the steps to complete the flow and customer need to accept the consent, links to consent and FAQ give customers more information.</p>
+                            </div>
+                            <div class="card c2" style="min-height: 340px;">
+                                <p class="step">Step 02</p>
+                                <h3>ID Photo Capture</h3>
+                                <p>Customers need to capture the proof of identity documents like drivers' license, passport and national id, etc.</p>
+                            </div>
+                            <div class="card c3" style="min-height: 340px;">
+                                <p class="step">Step 03</p>
+                                <h3>Liveness Capture</h3>
+                                <p>Customers need to submit the selfie, and in this process, customers need to blink their eyes to proof their liveness.</p>
+                            </div>
+                            <div class="card c4" style="min-height: 340px;">
+                                <p class="step">Step 04</p>
+                                <h3>Flow Completion</h3>
+                                <p>Customers receive instant confirmation that their identity has been successfully verified after loading.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 03 USER RESEARCH -->
+                    <div class="block reveal part" id="research">
+                        <div class="sec-head">
+                            <h2><span class="num">03/</span> User research</h2>
+                            <p>Usability test with contextual inquiry. I conducted usability tests, interviews, and a journey map to uncover pain points in PayPal’s onboarding flow. A competitive analysis of leading fintech apps provided best practices for guidance and feedback. These insights led to "How Might We" statements that directly informed the final design solutions.</p>
+                        </div>
+                        <div class="chips">
+                            <span>Interview</span>
+                            <span>Journey Mapping</span>
+                            <span>How Might We's</span>
+                            <span>Design Solutions</span>
+                            <span>Competitive Analysis</span>
+                            <span>Insights</span>
+                            <span>Usability Tests</span>
+                        </div>
+                        <div class="split flip" style="margin-top: 56px;">
+                            <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/usability-test.jpg" alt="Usability test"></span></figure>
+                            <div class="text">
+                                <h3>Research approach: usability test</h3>
+                                <p>To deeply understand user experience during PayPal’s Tethered ID onboarding, I conducted moderated usability tests combined with contextual inquiry.</p>
+                                <ul>
+                                    <li>Participants were asked to execute the onboarding process on their own phones.</li>
+                                    <li>At each step—Consent, ID Photo Capture, Liveness Capture, and Loading—I observed their actions and asked them to describe what they were thinking and feeling in real time.</li>
+                                    <li>This method allowed me to capture both objective behavior and subjective emotions, providing richer insights than interviews alone.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 04 JOURNEY MAP -->
+                    <div class="block reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">04/</span> Journey map</h2>
+                            <p>From neutral to anxious to frustrated. We can find users show a shift from neutral → anxious → frustrated, which correlates with high drop-off rates.</p>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="journey">
+                                <thead>
+                                    <tr><th>Stage</th><th>Doing</th><th>Thinking</th><th>Feeling</th><th>Pain Points</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Consent</td><td>Clicks agree and continues</td><td>“How long will this take?”</td><td>Clear and easy</td><td>None</td></tr>
+                                    <tr><td>ID Capture</td><td>Looks for ID card</td><td>“Is this automatic or manual?”</td><td>Uncomfortable in public</td><td>Privacy concerns, timeout issues</td></tr>
+                                    <tr><td>Liveness</td><td>Follows on-screen instructions</td><td>“Is it done after this?”</td><td>Bored, disrespected</td><td>Text overlay, unclear completion</td></tr>
+                                    <tr><td>Loading</td><td>Waiting</td><td>“What am I waiting for?”</td><td>Nervous, frustrated</td><td>No progress feedback, possible error</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="cards" style="--n: 4; margin-top: 16px;">
+                            <div class="card">
+                                <p class="t">Insight 01</p>
+                                <p><b>Users feel safe and clear at the start,</b> but anxiety rises as steps become more complex.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Insight 02</p>
+                                <p><b>Abandonment triggers.</b> Public environment discomfort and unclear instructions often lead to abandonment.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Insight 03</p>
+                                <p><b>Lack of feedback causes frustration.</b> Lack of feedback during loading causes frustration and blame toward the app.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Insight 04</p>
+                                <p><b>Low intent and poor UX.</b> Users drop off mainly from low intent and inconvenient, time‑consuming steps, not fraud concerns.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 05 HOW MIGHT WE -->
+                    <div class="block reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">05/</span> How might we</h2>
+                            <p>From insights to design questions. Click a question to see the idea behind it.</p>
+                        </div>
+                        <div class="acc">
+                            <details open>
+                                <summary data-n="01">How might we make ID capture feel safe and convenient in any environment?</summary>
+                                <div class="a"><p>Allow users to save progress and complete ID capture later in a private environment, or offer guidance for secure capture (e.g., “Find a well-lit, private spot”).</p></div>
+                            </details>
+                            <details>
+                                <summary data-n="02">How might we reduce uncertainty during liveness verification?</summary>
+                                <div class="a"><p>Add real-time visual cues (progress bar, “Step 2 of 3”) and instant confirmation when the capture is successful.</p></div>
+                            </details>
+                            <details>
+                                <summary data-n="03">How might we provide clear feedback during loading and verification?</summary>
+                                <div class="a"><p>Use progress indicators, estimated wait times, and reassurance messages like “Verifying your ID… This will take ~20 seconds.”</p></div>
+                            </details>
+                            <details>
+                                <summary data-n="04">How might we encourage users with low intent to complete onboarding?</summary>
+                                <div class="a"><p>Explain benefits upfront (e.g., “Quick verification unlocks faster transfers and higher limits”), reinforcing value before the process starts.</p></div>
+                            </details>
+                            <details>
+                                <summary data-n="05">How might we reduce the perception of risk when taking ID photos?</summary>
+                                <div class="a"><p>Add privacy reassurance messages (“Your ID is securely encrypted and never stored on your device”) and use friendly, trust-building UI elements.</p></div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- 06 COMPETITIVE ANALYSIS -->
+                    <div class="part reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">06/</span> Competitive analysis</h2>
+                            <p>What the Clear app does well. I conducted a thorough competitive analysis of current mobile onboarding processes used by leading fintech and identity verification apps. Among the apps reviewed, the Clear app stood out.</p>
+                        </div>
+                        <div data-scroller>
+                            <div class="arrows">
+                                <button type="button" data-dir="-1" aria-label="Previous">&larr;</button>
+                                <button type="button" data-dir="1" aria-label="Next">&rarr;</button>
+                            </div>
+                            <div class="track">
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-3.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-1.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-2.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-3-1.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-4.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-5.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-6.png" alt="Clear app screen"></span></figure>
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Clear-7.png" alt="Clear app screen"></span></figure>
+                            </div>
+                        </div>
+                        <ul class="points">
+                            <li><b>Guidance at every step:</b> Tips on lighting, positioning, and avoiding glare reduce errors.</li>
+                            <li><b>Progressive disclosure:</b> Instructions are given right before each action, preventing cognitive overload.</li>
+                            <li><b>Positive reinforcement:</b> “Looks good!” messages confirm successful captures, boosting confidence.</li>
+                            <li><b>Error prevention:</b> Real-time warnings like “Try to avoid glare” help avoid failed attempts early.</li>
+                            <li><b>Visual clarity:</b> Clean layout, large buttons, and clear next steps make the process intuitive.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 07 SOLUTION -->
+                    <div class="block reveal part" id="solution">
+                        <div class="sec-head">
+                            <h2><span class="num">07/</span> Design solutions</h2>
+                            <p>Four ideas, taken from the research and the competitive analysis.</p>
+                        </div>
+                        <div class="split flip">
+                            <figure class="tile"><span class="img plain" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/solutions.png" alt="Redesigned ID capture and liveness screens"></span></figure>
+                            <div class="cards" style="--n: 1;">
+                                <div class="card" style="min-height: 0;">
+                                    <p class="t">01 · Real-Time Feedback</p>
+                                    <p>Add a progress bar or step count to reduce uncertainty.</p>
+                                </div>
+                                <div class="card" style="min-height: 0;">
+                                    <p class="t">02 · Progress Indicators</p>
+                                    <p>Use instant success feedback after ID or face capture to reassure users.</p>
+                                </div>
+                                <div class="card" style="min-height: 0;">
+                                    <p class="t">03 · Contextual Guidance</p>
+                                    <p>Provide real-time tips (e.g., “Ensure good lighting,” “Hold ID steady”) at the exact step users need them.</p>
+                                </div>
+                                <div class="card" style="min-height: 0;">
+                                    <p class="t">04 · Error Prevention</p>
+                                    <p>Display warnings before errors occur, similar to Clear’s “Try to avoid glare” message.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 08 DESIGN PROCESS -->
+                    <div class="part reveal" id="redesign">
+                        <div class="sec-head">
+                            <h2><span class="num">08/</span> Design process</h2>
+                            <p>The redesign followed a user-centered, iterative process informed by user research, journey mapping, and competitive analysis. I identified key pain points—unclear steps, lack of feedback, privacy concerns, and error frustrations—then applied UX principles of clarity, feedback, user control, and positive reinforcement. The design was inspired by best practices from apps like Clear.</p>
+                        </div>
+
+                        <div data-tabs>
+                            <div class="controls">
+                                <div class="seg" role="tablist" aria-label="Redesigned screens">
+                                    <button type="button">Consent</button>
+                                    <button type="button">ID photo</button>
+                                    <button type="button">Liveness</button>
+                                    <button type="button">Verification</button>
+                                    <button type="button">Loading</button>
+                                </div>
+                            </div>
+
+                            <div class="tab-panel">
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/consent.png" alt="Consent page redesign"></span></figure>
+                                <div class="ba-head"><span>Before &middot; Key issues</span><span></span><span>After &middot; Redesign</span></div>
+                                <div class="ba-rows">
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Too many ways out</h4><p>A cancel button and a close button gave users two chances to leave.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>One close button</h4><p>Only the top-corner close button is kept.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Dense agreement text</h4><p>Long legal text crowded the screen.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Shorter, lower text</h4><p>The agreement text is shortened and moved lower.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Unclear next step</h4><p>The main action had to compete with the exits.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Prominent CTA</h4><p>&ldquo;Agree and Continue&rdquo; is easier to see and reach.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-panel">
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/ID-photo.png" alt="ID photo capture redesign"></span></figure>
+                                <div class="ba-head"><span>Before &middot; Key issues</span><span></span><span>After &middot; Redesign</span></div>
+                                <div class="ba-rows">
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>No navigation</h4><p>Users could not tell where they were in the multi-step process.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Step indicator</h4><p>A progress bar at the top shows the current step.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>No guide picture</h4><p>Even with a frame, some users failed to align their ID.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Live guidance</h4><p>Real-time tips such as &ldquo;Center your ID in the frame&rdquo; reduce alignment errors.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-panel">
+                                <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/Liveness.png" alt="Liveness capture redesign"></span></figure>
+                                <div class="ba-head"><span>Before &middot; Key issues</span><span></span><span>After &middot; Redesign</span></div>
+                                <div class="ba-rows">
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Weak progress indication</h4><p>Users could not see how many steps remained, which caused confusion and anxiety.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Clear step indicator</h4><p>&ldquo;Step 2 of 3&rdquo; at the top shows where users are.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Overlapping warning text</h4><p>Warnings covered the face, which felt intrusive and disrespectful.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Gentle prompts</h4><p>Intrusive text is removed and replaced with soft error prompts.</p></div>
+                                    </div>
+                                </div>
+                                <p class="ba-note"><b>Also added:</b> green success states with a &ldquo;Looks good!&rdquo; message, a Retake button for control, and consistent colour: green for success, yellow for warnings, red for errors.</p>
+                            </div>
+
+                            <div class="tab-panel">
+                                <figure class="tile">
+                                    <span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/verification.png" alt="Verification states"></span>
+                                </figure>
+                                <p class="ba-note" style="margin-top: 20px;"><b>Result:</b> less uncertainty, better task completion and clearer feedback at every step, following the principles of clarity, user control and positive reinforcement.</p>
+                            </div>
+
+                            <div class="tab-panel">
+                                <div class="before-after">
+                                    <figure class="tile">
+                                        <p class="tag-l">Before</p>
+                                        <span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/loading-before.png" alt="Current loading page"></span>
+                                    </figure>
+                                    <figure class="tile" style="margin-top: 0;">
+                                        <p class="tag-l">After</p>
+                                        <span class="img" data-zoom><img src="assets/casestudy/PayPal-onboarding/images/loading-after.png" alt="Redesigned loading page"></span>
+                                    </figure>
+                                </div>
+                                <div class="ba-head"><span>Before &middot; Key issues</span><span></span><span>After &middot; Redesign</span></div>
+                                <div class="ba-rows">
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Generic spinner</h4><p>It looks like a network error, so users felt uncertain.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Face animation</h4><p>A face-related animation fits ID verification and avoids the error look.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>No context</h4><p>&ldquo;Get ready&hellip;&rdquo; says nothing about duration or progress.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Time-based messages</h4><p>&ldquo;This will take around 5 seconds&rdquo; sets expectations.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>No progress navigation</h4><p>Users could not see completed steps or what remained.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Step indicator</h4><p>A progress bar at the top shows where users are in the flow.</p></div>
+                                    </div>
+                                    <div class="ba-row">
+                                        <div class="ba-card before"><h4>Blank white screen, no tips</h4><p>Waiting felt boring and users felt lost.</p></div>
+                                        <span class="ba-arrow" aria-hidden="true">&rarr;</span>
+                                        <div class="ba-card after"><h4>Tips and benefits</h4><p>Short messages like &ldquo;Verified accounts enjoy faster transactions&rdquo; keep users motivated.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 09 REFLECTIONS -->
+                    <div class="block reveal part refl" id="reflections">
+                        <div class="sec-head">
+                            <h2><span class="num">09/</span> Reflections</h2>
+                        </div>
+                        <p class="para">Redesigning PayPal&rsquo;s onboarding flow taught me to design for emotion as much as efficiency. Research showed that unclear steps, privacy worries and missing feedback drove drop-offs, and the Clear app showed how guidance, progress and positive feedback can fix them.</p>
+                        <p class="para">Small details like button placement, hierarchy and microcopy had a big effect on user confidence. Next, I would prototype the flow and test it to measure the impact on completion rates.</p>
+                    </div>
+
+                </div>
+                <div class="page-bottom"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/case-study.js"></script>
+</body>
+
+</html>

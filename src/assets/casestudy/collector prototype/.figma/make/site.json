@@ -1,0 +1,10 @@
+{
+  "description": "A prototype dashboard for tracking key metrics and insights, giving teams a clear, consistent view of performance and priorities.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

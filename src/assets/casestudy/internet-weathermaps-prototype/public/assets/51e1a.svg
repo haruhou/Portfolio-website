@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="101" height="20" viewBox="0 0 101 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sparkline" clip-path="url(#clip0_0_28317)">
+<path id="Vector 160" d="M0 19.5L12.9846 10.8436C14.2987 9.9675 15.8428 9.5 17.4222 9.5H27.6863C29.808 9.5 31.8429 10.3429 33.3431 11.8431L34.2089 12.7089C35.9684 14.4684 38.4464 15.309 40.9132 14.9832L61.1213 12.3142C62.6729 12.1092 64.1304 11.4536 65.3132 10.4286L68.7448 7.45449C70.1993 6.19392 72.0595 5.5 73.9843 5.5H86.3773C87.4482 5.5 88.5082 5.285 89.4944 4.86774L101 0" stroke="#DA1E28"/>
+<path id="Vector 161" d="M15 9.5L0 19.5V26H101V0L88 5.5H71L63.5 12L37 15.5L31 9.5H15Z" fill="url(#paint0_linear_0_28317)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_28317" x1="50.5" y1="0" x2="50.5" y2="17.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#DA1E28"/>
+<stop offset="1" stop-color="#942E33" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_0_28317">
+<rect width="101" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

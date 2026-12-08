@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DocX AI turns your projects into structured documents. An extension for IBM Bob.">
+
+    <title>DocX AI - Turning your projects into structured documents</title>
+
+    <!-- Fav Icon -->
+    <link rel="icon" type="image/x-icon" href="assets/imgs/logo/favicon.png">
+
+    <!-- Vendor CSS Files -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-pro.css">
+    <link rel="stylesheet" href="assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="assets/css/progressbar.css">
+    <link rel="stylesheet" href="assets/css/meanmenu.min.css">
+    <link rel="stylesheet" href="assets/css/magnific-popup.css">
+    <link rel="stylesheet" href="assets/css/animate.min.css">
+    <link rel="stylesheet" href="assets/css/odometer-theme-default.css">
+
+    <!-- Template Main CSS File -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- DocX AI overrides (all site-specific styles live here) -->
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+
+
+<body class="body-wrapper body-about-us">
+
+    <!-- custom-cursor -->
+    <div class="custom-cursor">
+        <img src="assets/imgs/cursor/cursor-2-xs.svg" alt="cursor" id="cursorImg">
+    </div>
+
+    <!-- Scroll to top -->
+    <div class="progress-wrap">
+        <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"></path>
+        </svg>
+    </div>
+
+    <!-- side toggle (mobile menu) start -->
+    <aside class="fix">
+        <div class="side-info">
+            <div class="side-info-content">
+                <div class="offset-widget offset-header">
+                    <div class="offset-logo">
+                        <a href="index.html" class="logo-text">DocX AI</a>
+                    </div>
+                    <button id="side-info-close" class="side-info-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="mobile-menu d-xl-none fix"></div>
+                <div class="offset-button">
+                    <a href="#quick-start" class="rr-btn">
+                        <span class="btn-wrap">
+                            <span class="text-one">Get started</span>
+                            <span class="text-two">Get started</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </aside>
+    <div class="offcanvas-overlay"></div>
+    <!-- side toggle end -->
+
+
+    <!-- Header area start -->
+    <header class="header-area-2 header-inner">
+        <div class="header-main">
+            <div class="container rr-container-1850">
+                <div class="header-area-2__inner">
+                    <div class="header__logo">
+                        <a href="index.html" class="logo-text">DocX AI</a>
+                    </div>
+                    <div class="header__nav pos-center">
+                        <nav class="main-menu">
+                            <ul>
+                                <li><a href="#about">About</a></li>
+                                <li><a href="#why">Why DocX AI</a></li>
+                                <li><a href="#quick-start">Quick start</a></li>
+                                <li><a href="#sources">Sources</a></li>
+                                <li><a href="#faq">FAQ</a></li>
+                                <li><a href="#team">Team</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                    <div class="header__navicon">
+                        <a href="#quick-start" class="rr-btn">
+                            <span class="btn-wrap">
+                                <span class="text-one">Get started</span>
+                                <span class="text-two">Get started</span>
+                            </span>
+                        </a>
+                        <div class="side-toggle">
+                            <a class="bar-icon" href="javascript:void(0)">
+                                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                        d="M0 0H2.53846V2.53846H0V0ZM4.23047 4.23077H6.76893V6.76923H4.23047V4.23077ZM0 8.46154H2.53846V11H0V8.46154ZM10.9994 8.46154H8.46094V11H10.9994V8.46154ZM10.9994 0H8.46094V2.53846H10.9994V0Z"
+                                        fill="#111111"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Header area end -->
+
+    <div class="has-smooth" id="has_smooth"></div>
+    <div id="smooth-wrapper">
+        <div id="smooth-content">
+
+            <main>
+                <!-- hero area start  -->
+                <section class="about-us">
+                    <div class="about-us-inner">
+                        <div class="container large">
+                            <div class="section-header hero-center fade-anim">
+                                <div class="title-wrapper">
+                                    <h2 class="section-title-2 rr_title_anim">Turn your projects into structured documents with <span>DocX AI.</span></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="container large">
+                        <div class="device-frame fade-anim">
+                            <img src="assets/product%20assets/Homepage.png" alt="DocX AI home screen in IBM Bob">
+                        </div>
+
+                        <div class="hero-install-band">
+                        <div class="hero-install fade-anim">
+                            <h3 class="hero-install__title">Run the command on IBM Bob to install DocX AI</h3>
+                            <p class="code-label">macOS / Linux</p>
+                            <div class="code-wrap">
+                                <pre class="code-block"><code>curl -fsSL https://docx-ai-bucket.s3.us-east.cloud-object-storage.appdomain.cloud/install.sh | bash</code></pre>
+                                <button type="button" class="copy-btn" aria-label="Copy code">Copy</button>
+                            </div>
+
+                            <p class="code-label">Windows</p>
+                            <div class="code-wrap">
+                                <pre class="code-block"><code>iex (iwr -useb "https://docx-ai-bucket.s3.us-east.cloud-object-storage.appdomain.cloud/install.ps1").Content</code></pre>
+                                <button type="button" class="copy-btn" aria-label="Copy code">Copy</button>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- hero area end  -->
+
+                <!-- about area start  -->
+                <section class="who-we-are" id="about">
+                    <div class="container">
+                        <div class="who-we-are__wrapper">
+                            <div class="who-we-are-sub">
+                                <h6 class="section-subtitle">What is DocX AI</h6>
+                            </div>
+
+                            <div class="who-we-are__content">
+                                <p class="designation text-gray fade-anim">
+                                    DocX AI is an AI-powered document generation extension for IBM Bob that helps you
+                                    turn existing project information into structured documents for a wide range of
+                                    business needs, from engineering documentation and product reports to government
+                                    submissions.
+                                </p>
+                                
+                            </div>
+                        </div>
+
+
+                        <div class="flow fade-anim" role="img" aria-label="Illustration: project sources from GitHub, Jira, Figma, Aha! and local files combine into one structured document">
+                            <div class="flow__half flow__half--sources" aria-hidden="true">
+                                <span class="flow__label">Sources</span>
+                                <div class="flow__src flow__src--v" style="--x:3%;--h:300px;--r:-2deg;--d:0s"><span>checkout-service</span><em>GitHub</em></div>
+                                <div class="flow__src flow__src--v" style="--x:13%;--h:340px;--r:0deg;--d:.3s"><span>CHK-214 Apple Pay</span><em>Jira</em></div>
+                                <div class="flow__src flow__src--card" style="--x:23%;--h:230px;--w:112px;--r:0deg;--d:.6s"><em>Figma</em><span>Mobile onboarding flow</span></div>
+                                <div class="flow__src flow__src--v" style="--x:43%;--h:290px;--r:1.5deg;--d:.9s"><span>Q3 mobile roadmap</span><em>Aha!</em></div>
+                                <div class="flow__src flow__src--v" style="--x:53%;--h:250px;--r:-3deg;--d:1.2s"><span>audit-report.pdf</span><em>Local files</em></div>
+                                <div class="flow__src flow__src--v" style="--x:65%;--h:200px;--r:4deg;--d:1.5s"><span>Icon library</span><em>Figma</em></div>
+                                <div class="flow__src flow__src--v" style="--x:77%;--h:260px;--r:10deg;--d:1.8s"><span>CONTRIBUTING.md</span><em>GitHub</em></div>
+                                <div class="flow__src flow__src--h" style="--x:6%;--b:345px;--r:-3deg;--d:2.1s"><span>Safari login bug</span><em>Jira</em></div>
+                                <div class="flow__src flow__src--h" style="--x:16%;--b:392px;--r:2deg;--d:2.4s"><span>Customer interview notes</span><em>Aha!</em></div>
+                            </div>
+
+                            <div class="flow__arrow" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </div>
+
+                            <div class="flow__half flow__half--doc" aria-hidden="true">
+                                <span class="flow__label">One document</span>
+                                <div class="flow__doc">
+                                    <div class="flow__doc-top"><span>DocX AI</span><span>№ 01</span></div>
+                                    <h3 class="flow__doc-title">Project <i>overview</i></h3>
+                                    <div class="flow__sec">
+                                        <p>[01] Overview</p>
+                                        <span class="flow__line" style="--i:0;--w:100%"></span>
+                                        <span class="flow__line" style="--i:1;--w:82%"></span>
+                                    </div>
+                                    <div class="flow__sec">
+                                        <p>[02] Requirements</p>
+                                        <span class="flow__line" style="--i:2;--w:100%"></span>
+                                        <span class="flow__line" style="--i:3;--w:90%"></span>
+                                        <span class="flow__line" style="--i:4;--w:64%"></span>
+                                    </div>
+                                    <div class="flow__sec">
+                                        <p>[03] Design</p>
+                                        <span class="flow__line" style="--i:5;--w:100%"></span>
+                                        <span class="flow__line" style="--i:6;--w:74%"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- about area end  -->
+                <!-- why use area start  -->
+                <section class="why-use section-spacing-top-130" id="why">
+                    <div class="container">
+                        <div class="why-use__tag">
+                            <h6 class="section-subtitle">Why use DocX AI</h6>
+                        </div>
+                        <h2 class="section-title why-use__heading"><span>Less</span> documentation <span>overhead.</span> <br>
+                            <span>More</span> time for your <span>work</span></h2>
+
+                        <div class="why-use__grid fade-anim">
+                            <div class="why-use__card">
+                                <span class="why-use__num">01</span>
+                                <h3 class="why-use__title">Bring multiple project sources in one place</h3>
+                                <p class="why-use__text">No more manually searching across platforms for project information. Connect your tools, select the relevant resources, and let DocX AI use that information to generate documents.</p>
+                            </div>
+                            <div class="why-use__card">
+                                <span class="why-use__num">02</span>
+                                <h3 class="why-use__title">Skip repetitive setup with reusable workflows</h3>
+                                <p class="why-use__text">Customize workflows using templates, sections, or prompts, then reuse it across similar projects without starting from scratch.</p>
+                            </div>
+                            <div class="why-use__card">
+                                <span class="why-use__num">03</span>
+                                <h3 class="why-use__title">Automate document generation</h3>
+                                <p class="why-use__text">Run your preferred workflow and let DocX AI generate documents while you focus on other tasks.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- why use area end  -->
+
+
+
+                <!-- metric cards area start  -->
+                <section class="choose-us section-spacing-top-130" hidden>
+                    <div class="choose-us__inner">
+                        <div class="container">
+                            <div class="choose-us__warpper choose-us--about fade-anim">
+                                <div class="choose-us__item item-1">
+                                    <p>years of experience</p>
+                                    <h2><span class="odometer" data-count="15">0</span>+</h2>
+                                </div>
+                                <div class="choose-us__item item-2">
+                                    <p>crafted digital products</p>
+                                    <h2><span class="odometer" data-count="215">0</span></h2>
+                                </div>
+                                <div class="choose-us__item item-3">
+                                    <p>skilled team players</p>
+                                    <h2><span class="odometer" data-count="70">0</span>+</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- metric cards area end  -->
+
+                <!-- quick start area start  -->
+                <section class="quick-start section-spacing-top-130 section-spacing-bottom" id="quick-start">
+                    <div class="container">
+                        <div class="section-title-wrapper">
+                            <div class="subtitle-wrapper">
+                                <span class="section-subtitle">Get started</span>
+                            </div>
+                            <div class="title-wrapper">
+                                <h2 class="section-title rr_title_anim">Install <span>DocX AI</span></h2>
+                            </div>
+                        </div>
+
+                        <div class="install-switch" role="tablist" aria-label="Setup guidance">
+                            <button type="button" class="install-switch__btn is-active" role="tab" id="tab-commands" aria-selected="true" aria-controls="panel-commands">Commands only</button>
+                            <button type="button" class="install-switch__btn" role="tab" id="tab-detailed" aria-selected="false" aria-controls="panel-detailed" tabindex="-1">Detailed guide</button>
+                        </div>
+
+                        <div class="who-we-are__wrapper">
+                            <div class="who-we-are__content">
+                                <!-- View 1: commands only -->
+                                <div class="install-panel" id="panel-commands" role="tabpanel" aria-labelledby="tab-commands">
+                                    <p class="designation text-gray">Depending on your operating system, run the appropriate command in IBM Bob terminal</p>
+
+                                    <p class="code-label">macOS / Linux</p>
+                                    <div class="code-wrap">
+                                        <pre class="code-block"><code>curl -fsSL https://docx-ai-bucket.s3.us-east.cloud-object-storage.appdomain.cloud/install.sh | bash</code></pre>
+                                        <button type="button" class="copy-btn" aria-label="Copy code">Copy</button>
+                                    </div>
+
+                                    <p class="code-label">Windows</p>
+                                    <div class="code-wrap">
+                                        <pre class="code-block"><code>iex (iwr -useb "https://docx-ai-bucket.s3.us-east.cloud-object-storage.appdomain.cloud/install.ps1").Content</code></pre>
+                                        <button type="button" class="copy-btn" aria-label="Copy code">Copy</button>
+                                    </div>
+
+                                    <p class="install-note">For complete setup, switch to the Detailed guide.</p>
+                                </div>
+
+                                <!-- View 2: detailed guide -->
+                                <div class="install-panel install-detail" id="panel-detailed" role="tabpanel" aria-labelledby="tab-detailed" hidden>
+                                    <h3 class="install-detail__title">Installing DocX AI</h3>
+                                    <p class="designation text-gray">Install the DocX AI extension in IBM Bob to generate documents using information from multiple project sources. After installation, you can create and customize workflows to automate document generation with minimal manual effort.</p>
+
+                                    <h4 class="install-detail__sub">Before you begin</h4>
+                                    <p class="designation text-gray">Ensure that the following software is installed:</p>
+                                    <ol class="install-detail__list">
+                                        <li><strong>IBM Bob:</strong> Install IBM Bob and verify that you can access it. For more information, see <a href="https://internal.bob.ibm.com/docs/ide/getting-started/install" target="_blank" rel="noopener">Installing Bob</a>.</li>
+                                        <li><strong>Homebrew:</strong> If Homebrew is not installed, see the <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew installation instructions</a>.</li>
+                                        <li><strong>Pandoc:</strong> If Pandoc is not installed, see <a href="https://pandoc.org/installing.html" target="_blank" rel="noopener">Installing Pandoc</a>.</li>
+                                        <li><strong>Python 3:</strong> If Python 3 is not installed, see <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Download Python</a>.</li>
+                                    </ol>
+
+                                    <h4 class="install-detail__sub">Procedure</h4>
+                                    <ol class="install-detail__list">
+                                        <li>Open IBM Bob. If the workspace opens in <span class="ui-label">Restricted Mode</span>, change the workspace setting to <span class="ui-label">Trust</span>.</li>
+                                        <li>Select <span class="ui-label">View &gt; Terminal</span> to open the integrated terminal.</li>
+                                        <li>Run the installation command for DocX AI depending on your operating system:
+                                            <p class="code-label">macOS or Linux</p>
+                                            <div class="code-wrap">
+                                                <pre class="code-block"><code>curl -fsSL https://docx-ai-bucket.s3.us-east.cloud-object-storage.appdomain.cloud/install.sh | bash</code></pre>
+                                                <button type="button" class="copy-btn" aria-label="Copy code">Copy</button>
+                                            </div>
+                                            <p class="code-label">Windows</p>
+                                            <div class="code-wrap">
+                                                <pre class="code-block"><code>iex (iwr -useb "https://docx-ai-bucket.s3.us-east.cloud-object-storage.appdomain.cloud/install.ps1").Content</code></pre>
+                                                <button type="button" class="copy-btn" aria-label="Copy code">Copy</button>
+                                            </div>
+                                        </li>
+                                    </ol>
+
+                                    <h4 class="install-detail__sub">Results</h4>
+                                    <p class="designation text-gray">After installation, the DocX AI extension appears in the IBM Bob sidebar.</p>
+
+                                    <h4 class="install-detail__sub">Next steps</h4>
+                                    <ol class="install-detail__list">
+                                        <li>Select the <span class="ui-label">DocX AI</span> icon in the sidebar.</li>
+                                        <li>Select the profile icon.</li>
+                                        <li>Select <span class="ui-label">Grant access to Bob for DocX AI</span>.</li>
+                                        <li>In the prompt that appears, select <span class="ui-label">Allow</span>.</li>
+                                    </ol>
+
+                                    <p class="install-detail__note"><strong>Note:</strong> You must ensure that you enable <span class="ui-label">Grant access to Bob for DocX AI</span> in the IBM Bob account settings.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- quick start area end  -->
+                <!-- sources area start  -->
+                <section class="client-area sources-area theme-bg-black" id="sources">
+                    <div class="container">
+                        <div class="sources-area__head">
+                            <h2 class="sources-area__title">DocX AI <span>Sources</span></h2>
+                            <p class="sources-area__text">With sources provided by DocX AI, you can bring project context from the tools your team uses into the documents you generate. Add your credentials on the <strong>Sources</strong> tab to enable each connection.</p>
+                        </div>
+                    </div>
+                    <div class="clients-wrapper-box about-us--client">
+                        <div class="clients-wrapper">
+                            <div class="swiper sources-slider">
+                                <div class="swiper-wrapper">
+                                    <div class="swiper-slide source-item">
+                                        <span class="source-logo source-logo--text" aria-hidden="true">Aha!</span>
+                                        <span class="source-name">Aha!</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <svg class="source-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></svg>
+                                        <span class="source-name">Jira</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <svg class="source-logo" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                                        <span class="source-name">GitHub</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <svg class="source-logo" viewBox="0 0 38 57" fill="currentColor" aria-hidden="true"><path d="M19 0H9.5a9.5 9.5 0 0 0 0 19H19z"/><path fill-opacity=".75" d="M19 0h9.5a9.5 9.5 0 0 1 0 19H19z"/><path fill-opacity=".9" d="M19 19H9.5a9.5 9.5 0 0 0 0 19H19z"/><circle fill-opacity=".6" cx="28.5" cy="28.5" r="9.5"/><path fill-opacity=".75" d="M9.5 38H19v9.5A9.5 9.5 0 1 1 9.5 38z"/></svg>
+                                        <span class="source-name">Figma</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <span class="source-logo source-logo--text" aria-hidden="true">Aha!</span>
+                                        <span class="source-name">Aha!</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <svg class="source-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></svg>
+                                        <span class="source-name">Jira</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <svg class="source-logo" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                                        <span class="source-name">GitHub</span>
+                                    </div>
+                                    <div class="swiper-slide source-item">
+                                        <svg class="source-logo" viewBox="0 0 38 57" fill="currentColor" aria-hidden="true"><path d="M19 0H9.5a9.5 9.5 0 0 0 0 19H19z"/><path fill-opacity=".75" d="M19 0h9.5a9.5 9.5 0 0 1 0 19H19z"/><path fill-opacity=".9" d="M19 19H9.5a9.5 9.5 0 0 0 0 19H19z"/><circle fill-opacity=".6" cx="28.5" cy="28.5" r="9.5"/><path fill-opacity=".75" d="M9.5 38H19v9.5A9.5 9.5 0 1 1 9.5 38z"/></svg>
+                                        <span class="source-name">Figma</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- sources area end  -->
+
+                <!-- faq area start  -->
+                <section class="faq-area section-spacing-top-130 section-spacing-bottom-130" id="faq">
+                    <div class="container">
+                        <div class="who-we-are__wrapper faq-area__wrapper">
+                            <div class="who-we-are-sub">
+                                <h6 class="section-subtitle">FAQ</h6>
+                            </div>
+                            <div class="faq-list fade-anim">
+                                <details class="faq-item" open>
+                                    <summary class="faq-question">What is DocX AI?</summary>
+                                    <p class="faq-answer">DocX AI turns your projects into structured documents. You connect the tools you already use to provide project context, create a workflow that tailors how your documents are structured, and then generate documents that you can review, edit, or download.</p>
+                                </details>
+                                <details class="faq-item">
+                                    <summary class="faq-question">Where does DocX AI run?</summary>
+                                    <p class="faq-answer">DocX AI runs as an extension in IBM Bob. You install it with a single command for macOS, Linux, or Windows. See the Quick start section above.</p>
+                                </details>
+                                <details class="faq-item">
+                                    <summary class="faq-question">Which sources can I connect?</summary>
+                                    <p class="faq-answer">DocX AI provides sources for Aha!, Jira, GitHub, and Figma. Add your credentials on the Sources tab to enable each connection.</p>
+                                </details>
+                                <details class="faq-item">
+                                    <summary class="faq-question">Do I need to set up a workflow for every project?</summary>
+                                    <p class="faq-answer">No. Customize a single workflow from templates, sections, or prompts, then save it and reuse it across similar projects.</p>
+                                </details>
+                                <details class="faq-item">
+                                    <summary class="faq-question">Can I edit the documents DocX AI generates?</summary>
+                                    <p class="faq-answer">Yes. Once DocX AI generates a document, you can review it, edit it, or download it.</p>
+                                </details>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- faq area end  -->
+
+                <!-- team area start  -->
+                <section class="team-area-1 about-us-team" id="team">
+                    <div class="container large">
+                        <div class="team-area-1-inner section-spacing-bottom-130 section-spacing-top">
+                            <div class="section-title-wrapper">
+                                <div class="subtitle-wrapper">
+                                    <span class="section-subtitle">Team</span>
+                                </div>
+                                <div class="title-wrapper">
+                                    <h2 class="section-title rr_title_anim">Meet the <span>squad</span> <br>
+                                        behind the creativity
+                                    </h2>
+                                </div>
+                            </div>
+                            <div class="team-wrapper-box">
+                                <div class="team-wrapper fade-anim">
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Jasmine%20Westbrooks-Product%20Manager.png" alt="Jasmine Westbrooks">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Jasmine Westbrooks</h3>
+                                            <span class="post">Product Manager</span>
+                                        </div>
+                                    </div>
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Ryan%20Gallagher-Development%20Manager.png" alt="Ryan Gallagher">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Ryan Gallagher</h3>
+                                            <span class="post">Development Manager</span>
+                                        </div>
+                                    </div>
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Hera%20Hou-UX%20Designer.png" alt="Hera Hou">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Hera Hou</h3>
+                                            <span class="post">UX Designer</span>
+                                        </div>
+                                    </div>
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Rhea%20Elizabeth%20Pothen-Technical%20Content%20Developer.png" alt="Rhea Elizabeth Pothen">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Rhea Elizabeth Pothen</h3>
+                                            <span class="post">Technical Content Developer</span>
+                                        </div>
+                                    </div>
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Aldrin%20Javier-software%20developer.png" alt="Aldrin Javier">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Aldrin Javier</h3>
+                                            <span class="post">Software Developer</span>
+                                        </div>
+                                    </div>
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Omkar%20Kulkarni-Software%20Developer.png" alt="Omkar Kulkarni">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Omkar Kulkarni</h3>
+                                            <span class="post">Software Developer</span>
+                                        </div>
+                                    </div>
+                                    <div class="team-box-1 fade-anim">
+                                        <div class="thumb">
+                                            <img src="assets/product%20assets/team%20images/Sofiane%20Zemouri-software%20developer.jpeg" alt="Sofiane Zemouri">
+                                        </div>
+                                        <div class="content">
+                                            <h3 class="name">Sofiane Zemouri</h3>
+                                            <span class="post">Software Developer</span>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- team area end  -->
+
+                <!-- award area start  -->
+                <section class="award-area-2 theme-bg-black" hidden>
+                    <div class="container large">
+                        <div class="award-area-2-inner section-spacing-150">
+                            <div class="subtitle-wrapper">
+                                <span class="section-subtitle">Awards</span>
+                            </div>
+
+                            <div class="award-area-2__wrapper">
+                                <div class="section-title-wrapper">
+                                    <div class="title-wrapper">
+                                        <h2 class="section-title text-white ">We <span>learn</span> and
+                                            <span>grow,
+                                            </span> <br>
+                                            <span>win</span> even <span>celebrate</span>
+                                            together.
+                                        </h2>
+                                    </div>
+                                </div>
+
+                                <div class="award-wrapper-box">
+                                    <div class="award-wrapper fade-anim" data-direction="right">
+                                        <div class="award-box">
+                                            <span class="category">Awwwards</span>
+                                            <p class="award">3x creative <br> agency of the day</p>
+                                            <span class="year">2023</span>
+                                        </div>
+                                        <div class="award-box">
+                                            <span class="category">Envato</span>
+                                            <p class="award">1x agency of <br> the year</p>
+                                            <span class="year">2010</span>
+                                        </div>
+                                        <div class="award-box">
+                                            <span class="category">CSS Winner</span>
+                                            <p class="award">5x honorable <br> mentioned</p>
+                                            <span class="year">2012</span>
+                                        </div>
+                                        <div class="award-box">
+                                            <span class="category">Behance</span>
+                                            <p class="award">2x Featured <br> design of the week</p>
+                                            <span class="year">2021</span>
+                                        </div>
+                                        <div class="award-box">
+                                            <span class="category">Dribbble</span>
+                                            <p class="award">8x Best design <br> of the day</p>
+                                            <span class="year">2017</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- award area end  -->
+
+
+            </main>
+
+            <!-- footer area start  -->
+            <footer class="footer-area footer-area-2 overflow-hidden" id="contact">
+                <div class="container footer-full">
+                    <div class="footer-widget-wrapper-box">
+                        <div class="footer-widget-wrapper">
+                            <div class="footer-widget-box content">
+                                <div class="title-wrapper">
+                                    <h2 class="title">Turn your <br>
+                                        projects into <span>documents</span>
+                                    </h2>
+                                </div>
+                                <a href="#quick-start" class="rr-btn-underline">Get started now</a>
+                            </div>
+                            <div class="footer-widget-box">
+                                <h2 class="title">Explore</h2>
+                                <ul class="footer-nav-list">
+                                    <li><a href="#about">About</a></li>
+                                    <li><a href="#why">Why DocX AI</a></li>
+                                    <li><a href="#quick-start">Quick start</a></li>
+                                    <li><a href="#sources">Sources</a></li>
+                                    <li><a href="#faq">FAQ</a></li>
+                                    <li><a href="#team">Team</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="copyright-area">
+                    <div class="copyright-area-inner">
+                        <div class="copyright-text">
+                            <p class="text">© 2026 DocX AI. All rights reserved.</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <!-- footer area end  -->
+
+        </div>
+    </div>
+
+
+    <!-- Dependencies JS Files -->
+    <script src="assets/js/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/jquery.magnific-popup.min.js"></script>
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <script src="assets/js/odometer.min.js"></script>
+    <script src="assets/js/waypoints.min.js"></script>
+    <script src="assets/js/progressbar.js"></script>
+    <script src="assets/js/gsap.min.js"></script>
+    <script src="assets/js/ScrollSmoother.min.js"></script>
+    <script src="assets/js/ScrollTrigger.min.js"></script>
+    <script src="assets/js/SplitText.min.js"></script>
+    <script src="assets/js/TextPlugin.js"></script>
+    <script src="assets/js/customEase.js"></script>
+    <script src="assets/js/jquery.meanmenu.min.js"></script>
+    <script src="assets/js/backToTop.js"></script>
+    <script src="assets/js/magiccursor.js"></script>
+    <!-- Template Main JS File -->
+    <script src="assets/js/main.js"></script>
+    <!-- DocX AI scripts -->
+    <script src="assets/js/custom.js"></script>
+
+</body>
+
+</html>

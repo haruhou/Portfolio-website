@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internet weather — Case Study</title>
+
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-pro.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background: #fff; }
+        :root { --line: #e4e4e7; --soft: #f4f4f6; --ink: #161616; --mute: #6b6b72; }
+
+        /* content fills the screen with a 64px gap on each side */
+        .page-title-area .container { max-width: none; width: 100%; padding-left: 64px; padding-right: 64px; }
+        .wrap { width: 100%; margin: 0 auto; padding: 0 64px; }
+        .page-title-wrapper, .page-title { text-align: center; }
+.page-title-wrapper { margin: 30px 0 32px; }
+.work-details-area .work-details-area-inner { margin-top: 0 !important; }
+
+.page-title-wrapper .page-title { font-family: var(--font_ppeditorialnewregular), Georgia, "Times New Roman", serif !important; font-weight: 400 !important; font-size: clamp(56px, 9vw, 128px) !important; line-height: 1 !important; letter-spacing: -0.03em !important; margin: 0 !important; }
+
+        /* progress bar + section dock */
+        .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: #000; transform: scaleX(0); transform-origin: 0 50%; z-index: 100; }
+        .dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: rgba(0, 0, 0, .88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 999px; z-index: 90; }
+        .dock a { color: #cfcfcf !important; font-size: 13px; line-height: 1; padding: 10px 15px; border-radius: 999px; text-decoration: none; transition: background .2s, color .2s; white-space: nowrap; }
+        .dock a:hover { color: #fff !important; }
+        .dock a.on { background: #fff; color: #000 !important; }
+
+        /* scroll reveal (only when JS is running) */
+        .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+        .js .reveal.in { opacity: 1; transform: none; }
+
+        /* overview */
+        .overview { padding: 0 0 100px; }
+        .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 72px; }
+        .tag { display: inline-flex; align-items: baseline; gap: 10px; font-size: 15px; line-height: 1.3; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; transition: transform .2s, background .2s, color .2s; }
+        .tag:hover { transform: translateY(-2px); background: #000; color: #fff; border-color: #000; }
+        .tag b { font-weight: 400; color: var(--mute); }
+        .tag:hover b { color: #bbb; }
+        .tag.done { background: #defbe6; border-color: #a7f0ba; color: #0e6027; }
+        .tag.done b { color: #0e6027; }
+        .tag.done:hover { background: #0e6027; border-color: #0e6027; color: #fff; }
+        .tag.done:hover b { color: #c7f2d3; }
+        .about { max-width: 900px; margin: 0 auto; text-align: center; }
+        .about .label { font-size: 14px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin: 0 0 22px; }
+        .about .lead { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.35; letter-spacing: -0.01em; color: var(--ink); margin: 0; }
+        .about .lead .m { color: #9a9aa6; }
+        .about .more { font-size: 18px; line-height: 1.6; color: var(--mute); max-width: 36em; margin: 24px auto 0; }
+        .link-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 40px; }
+        .btn-dark { display: inline-block; background: #000; color: #fff !important; font-size: 15px; line-height: 1; padding: 16px 26px; border-radius: 10px; text-decoration: none; border: 1px solid #000; transition: transform .2s, background .2s; }
+        .btn-dark:hover { background: #2a2a2a; transform: translateY(-2px); }
+
+        /* tinted block with a "01/ TITLE" head and white cards (like the Roomify reference) */
+        .block { background: var(--soft); border-radius: 28px; padding: 56px; margin-bottom: 32px; }
+        .sec-head { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; margin-bottom: 48px; }
+        .sec-head h2, .sec-head h3 { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.05; font-weight: 500; text-transform: uppercase; letter-spacing: -0.01em; margin: 0; color: var(--ink); }
+        .sec-head .num { margin-right: .3em; }
+        .sec-head p { font-size: 15px; line-height: 1.65; color: var(--mute); margin: 6px 0 0; max-width: 36em; }
+
+        .cards { display: grid; gap: 16px; grid-template-columns: repeat(var(--n, 3), 1fr); }
+        .card { background: #fff; border-radius: 18px; padding: 28px; min-height: 190px; transition: background .25s, color .25s, transform .25s; cursor: default; }
+        .card:hover { background: #000; transform: translateY(-4px); }
+        .card .t { font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; font-weight: 500; color: var(--ink); margin: 0 0 14px; transition: color .25s; }
+        .card .q { font-size: 15px; line-height: 1.5; font-style: italic; color: var(--mute); margin: 0 0 14px; transition: color .25s; }
+        .card p { font-size: 14px; line-height: 1.6; color: var(--mute); margin: 0; transition: color .25s; }
+        .card ul { list-style: none; padding: 0; margin: 12px 0 0; }
+        .card li { font-size: 14px; line-height: 1.5; color: var(--ink); padding: 9px 0; border-top: 1px solid var(--line); transition: color .25s, border-color .25s; }
+        .card:hover .t, .card:hover li { color: #fff; }
+        .card:hover p, .card:hover .q { color: #c9c9d0; }
+        .card:hover li { border-color: #333; }
+        .statement { font-size: clamp(20px, 2vw, 26px); line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); max-width: 34em; margin: 48px 0 0; }
+        .statement span { color: #9a9aa6; }
+
+        /* final design: scrollable dashboard viewer */
+        .final { margin: 120px 0 0; }
+        .controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+        .seg { display: inline-flex; flex-wrap: wrap; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; }
+        .seg button { border: 0; background: transparent; font: inherit; font-size: 14px; line-height: 1; padding: 11px 18px; border-radius: 999px; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+        .seg button:hover { background: #e4e4e7; }
+        .seg button.on { background: #000; color: #fff; }
+        .viewer { position: relative; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; }
+        .bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; background: #f0f0f2; border-bottom: 1px solid #d8d8dc; }
+        .bar i { width: 11px; height: 11px; border-radius: 50%; background: #c9c9ce; }
+        .bar span { margin-left: 10px; font-size: 12px; color: #6e6e73; }
+        .viewer-scroll { height: min(82vh, 940px); overflow-y: auto; scroll-behavior: smooth; }
+        .viewer-scroll img { display: block; width: 100%; height: auto; }
+        .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: #000; color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 999px; pointer-events: none; transition: opacity .4s; }
+        .hint.gone { opacity: 0; }
+        .note { font-size: 13px; line-height: 1.5; color: var(--mute); margin-top: 14px; }
+
+        /* highlights */
+        .hl { margin-top: 140px; }
+        .tile { margin: 0; }
+        .tile .img { display: block; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--soft); cursor: zoom-in; }
+        .tile img { display: block; width: 100%; height: auto; }
+        .cap { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+        .cap small { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mute); }
+        .cap span { font-size: 18px; line-height: 1.3; color: var(--ink); }
+        .cap .n { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: #000; color: #fff; font-size: 12px; align-items: center; justify-content: center; margin-right: 10px; vertical-align: 2px; }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); counter-reset: p; }
+        .points li { counter-increment: p; padding: 18px 22px 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--ink); transition: background .25s, color .25s; }
+        .points li::before { content: counter(p, decimal-leading-zero); display: block; font-size: 12px; color: var(--mute); margin-bottom: 36px; transition: color .25s; }
+        .points li:hover { background: #000; color: #fff; }
+        .points li:hover::before { color: #aaa; }
+
+        /* prototype */
+        .stage { margin: 140px 0 0; }
+        .frame { border: 1px solid #c6c6c6; border-radius: 10px; overflow: hidden; background: #f4f4f4; }
+        .frame iframe { display: block; width: 100%; height: max(1100px, 150vh); border: 0; background: #f4f4f4; }
+        .caption { font-size: 13px; color: var(--mute); margin-top: 20px; text-align: center; }
+
+        /* explorations: horizontal scroller */
+        .explore { margin-top: 140px; }
+        .arrows { display: flex; gap: 8px; margin: 0 0 20px; }
+        .arrows button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #000; background: #fff; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, color .2s; }
+        .arrows button:hover { background: #000; color: #fff; }
+        .track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 14px; scroll-behavior: smooth; }
+        .track .tile { flex: 0 0 min(620px, 82%); scroll-snap-align: start; }
+        .track .img { background: #161616; }
+        .track img { height: 380px; object-fit: cover; object-position: top; }
+
+        .page-bottom { height: 130px; }
+
+        /* lightbox */
+        .lb { position: fixed; inset: 0; background: rgba(0, 0, 0, .86); display: none; align-items: center; justify-content: center; z-index: 200; cursor: zoom-out; padding: 24px; }
+        .lb.open { display: flex; }
+        .lb img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; }
+        .lb-x { position: absolute; top: 16px; right: 20px; color: #fff; font-size: 14px; }
+
+        @media (max-width: 900px) {
+            .sec-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; }
+            .block { padding: 24px; border-radius: 20px; }
+            .cards { grid-template-columns: 1fr; }
+            .row2 { grid-template-columns: 1fr; }
+            .dock { display: none; }
+            .hl, .final, .stage, .explore { margin-top: 90px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html, .viewer-scroll, .track { scroll-behavior: auto; }
+            .js .reveal { opacity: 1; transform: none; transition: none; }
+        }
+    </style>
+</head>
+
+<body class="body-wrapper body-about-us" id="top">
+    <div class="progress" id="progress"></div>
+    <nav class="dock" id="dock" aria-label="Sections">
+        <a href="#top" class="on">Overview</a>
+        <a href="#problem">Problem</a>
+        <a href="#final">Final design</a>
+        <a href="#prototype">Prototype</a>
+        <a href="#explorations">Explorations</a>
+    </nav>
+
+    <main>
+        <section class="page-title-area">
+            <div class="container large">
+                <div class="page-title-area-inner section-spacing-top">
+                    <div class="page-title-wrapper">
+                        <h2 class="page-title">Internet weather</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="work-details-area">
+            <div class="work-details-area-inner">
+
+                <!-- OVERVIEW -->
+                <div class="wrap overview">
+                    <div class="tags">
+                        <span class="tag"><b>Type</b> SaaS dashboard</span>
+                        <span class="tag"><b>Role</b> Product Designer</span>
+                        <span class="tag"><b>Team</b> Rupert and Mohamed (leads), Eva and me (design)</span>
+                        <span class="tag done"><b>Status</b> Delivered</span>
+                    </div>
+
+                    <div class="about">
+                        <p class="label">About this project</p>
+                        <p class="lead">Internet weather <span class="m">is a unified internet health dashboard inside</span>
+                            IBM Concert. <span class="m">It is powered by IBM NS1 and IBM Concert Network Observability, and it turns internet signals into something a person can act on:</span>
+                            awareness.</p>
+                        <div class="link-row">
+                            <a class="btn-dark" href="#final">View Final Designs</a>
+                            <a class="btn-dark" href="#prototype">View Prototype</a>
+                            <a class="btn-dark" href="#explorations">View Explorations</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wrap">
+
+                    <!-- 01 PROBLEM -->
+                    <div class="block reveal" id="problem">
+                        <div class="sec-head">
+                            <h2><span class="num">01/</span> The problem</h2>
+                            <p>People need a quick, top-level answer first: what is happening across the Internet right
+                                now, and where? That is the question they ask before they start troubleshooting, and
+                                half of the picture lived in each of two products.</p>
+                        </div>
+                        <div class="cards" style="--n: 2;">
+                            <div class="card">
+                                <p class="t">IBM NS1 · Real-user metrics (RUM)</p>
+                                <p class="q">“Where in the world is something unusual happening?”</p>
+                                <ul>
+                                    <li>Regional internet events</li>
+                                    <li>Geographic impact data</li>
+                                    <li>Latency-related events</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <p class="t">IBM CNO · Synthetic monitoring</p>
+                                <p class="q">“How are applications performing in locations, agents and hosts?”</p>
+                                <ul>
+                                    <li>Application availability</li>
+                                    <li>Performance metrics and response time</li>
+                                    <li>Synthetic test results across locations and agents</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="statement">Together they make a single destination for understanding internet conditions.
+                            <span>Not an investigation tool. An awareness dashboard that helps people understand what is happening before they start troubleshooting.</span></p>
+                    </div>
+
+                    <!-- 02 CHALLENGES -->
+                    <div class="block reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">02/</span> Main challenges</h2>
+                            <p>Combining two rich data sources is easy to promise and hard to lay out. These were the
+                                problems the design had to solve.</p>
+                        </div>
+                        <div class="cards" style="--n: 4;">
+                            <div class="card">
+                                <p class="t">The amount of data</p>
+                                <p>RUM and synthetic data side by side quickly becomes overwhelming on one page.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Three kinds of signal</p>
+                                <p>Network, application and infrastructure signals behave differently, yet people need to find relationships between them.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Two kinds of map</p>
+                                <p>RUM describes whole countries, and synthetic tests describe specific locations. Both had to read as one story.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Awareness, not investigation</p>
+                                <p>Every extra chart pulls the page toward a troubleshooting tool. We had to decide what to leave out.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 03 FINAL DESIGN -->
+                    <div class="final reveal" id="final">
+                        <div class="sec-head">
+                            <h2><span class="num">03/</span> The final design</h2>
+                            <p>The page opens on a default timespan and region, so there is an immediate global view.
+                                Detail is revealed only when it is asked for: the world first, then the events behind it,
+                                then the metrics that explain them.</p>
+                        </div>
+
+                        <div class="controls">
+                            <div class="seg" id="layers" role="tablist" aria-label="Jump to a section of the dashboard">
+                                <button class="on" data-at="0.095">Health at a glance</button>
+                                <button data-at="0.205">World impact</button>
+                                <button data-at="0.462">Events</button>
+                                <button data-at="0.621">Detailed insights</button>
+                            </div>
+                            <div class="seg" id="theme" role="tablist" aria-label="Theme">
+                                <button class="on" data-theme="light">Light</button>
+                                <button data-theme="dark">Dark</button>
+                            </div>
+                        </div>
+
+                        <div class="viewer">
+                            <div class="bar"><i></i><i></i><i></i><span>Internet weather · final design</span></div>
+                            <div class="viewer-scroll" id="vscroll">
+                                <img id="vimg" src="assets/casestudy/internet%20weather%20images/web/final/master-light.jpg"
+                                    alt="The final Internet weather dashboard, from health at a glance down to detailed insights">
+                            </div>
+                            <div class="hint" id="hint">Scroll inside the frame</div>
+                        </div>
+                        <p class="note">Scroll inside the frame to explore the whole page, jump to a section with the tabs, or switch between the light and dark themes.</p>
+                    </div>
+
+                    <!-- HIGHLIGHT 1 -->
+                    <div class="hl reveal">
+                        <div class="sec-head">
+                            <h3><span class="num">03.1/</span> World impact</h3>
+                            <p>Headline numbers sit above two maps, so people see how big the problem is before they see
+                                where it is.</p>
+                        </div>
+                        <figure class="tile">
+                            <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/final/world-impact.jpg"
+                                alt="World impact section with four summary tiles, events by country, a synthetic world map and a RUM world map"></span>
+                        </figure>
+                        <ul class="points">
+                            <li>Four headline numbers: events, most degraded performance and availability, worst uptime</li>
+                            <li>Events by country, listed by count</li>
+                            <li>Synthetic world view: locations grouped by severity, from Emergency to Info</li>
+                            <li>RUM world view: countries shaded from 0% to 100%</li>
+                            <li>Each map switches between Availability and Performance</li>
+                        </ul>
+                    </div>
+
+                    <!-- HIGHLIGHT 2 -->
+                    <div class="hl reveal">
+                        <div class="sec-head">
+                            <h3><span class="num">03.2/</span> Event timeline and details</h3>
+                            <p>The timeline answers “when?” and the table answers “what?”. Together they give enough
+                                context to decide where to look next, without turning the page into an investigation tool.</p>
+                        </div>
+                        <figure class="tile">
+                            <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/final/event-timeline.jpg"
+                                alt="Events timeline with a table of event details"></span>
+                            <figcaption class="cap"><small>Overview</small><span><b class="n">1</b>The timeline and the event details table</span></figcaption>
+                        </figure>
+                        <div class="row2">
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/final/event-timeline-hover.jpg"
+                                    alt="Hovering a bar on the timeline lists the events inside it"></span>
+                                <figcaption class="cap"><small>On hover</small><span><b class="n">2</b>A bar lists the events inside it</span></figcaption>
+                            </figure>
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/final/event-timeline-table.jpg"
+                                    alt="Expanded event rows each showing an availability time chart"></span>
+                                <figcaption class="cap"><small>On expand</small><span><b class="n">3</b>A row shows its availability trend</span></figcaption>
+                            </figure>
+                        </div>
+                        <ul class="points">
+                            <li>Purple bars show when events happened, and overlaps show where a lot happened at once</li>
+                            <li>Hover a bar to list the events inside it</li>
+                            <li>The table lists severity, resource, vendor, duration, start, end and a summary</li>
+                            <li>Expand a row to see an availability time chart for that event</li>
+                        </ul>
+                    </div>
+
+                    <!-- HIGHLIGHT 3 -->
+                    <div class="hl reveal">
+                        <div class="sec-head">
+                            <h3><span class="num">03.3/</span> Detailed insights</h3>
+                            <p>The charts are the last layer. They are there to confirm what the maps and the timeline
+                                suggested, not to replace a troubleshooting tool.</p>
+                        </div>
+                        <figure class="tile">
+                            <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/final/detailed-insights.jpg"
+                                alt="Detailed insights with an availability gauge and four charts"></span>
+                        </figure>
+                        <ul class="points">
+                            <li>An availability gauge with the most unavailable countries</li>
+                            <li>Number of errors, availability, uptime percentage and latency charts</li>
+                            <li>RUM and Synthetics tags show where each chart’s data comes from</li>
+                        </ul>
+                    </div>
+
+                    <!-- 04 PROTOTYPE -->
+                    <div class="stage reveal" id="prototype">
+                        <div class="sec-head">
+                            <h2><span class="num">04/</span> Try the prototype</h2>
+                            <p>A working version of the dashboard. Switch resource type, pick a region, hover the maps
+                                and open an event.</p>
+                        </div>
+                        <div class="frame">
+                            <div class="bar"><i></i><i></i><i></i><span>Internet weather</span></div>
+                            <iframe src="assets/casestudy/Internet-weather/index.html"
+                                title="Internet weather interactive prototype"></iframe>
+                        </div>
+                        <p class="caption">Interactive prototype</p>
+                    </div>
+
+                    <!-- 05 EXPLORATIONS -->
+                    <div class="block explore reveal" id="explorations">
+                        <div class="sec-head">
+                            <h2><span class="num">05/</span> Explorations</h2>
+                            <p>Before the final design, we explored a different layout in the dark theme. These frames
+                                are not the final designs, but they are where several of the ideas started. Click a frame
+                                to enlarge it.</p>
+                        </div>
+                        <div class="arrows">
+                            <button type="button" id="prev" aria-label="Previous">&larr;</button>
+                            <button type="button" id="next" aria-label="Next">&rarr;</button>
+                        </div>
+                        <div class="track" id="track">
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/everything-on-one-page.jpg"
+                                    alt="Exploration of the dashboard with the timeline, summary tiles, two maps, event list and charts"></span>
+                                <figcaption class="cap"><small>Exploration 1</small><span>The whole dashboard on one page</span></figcaption>
+                            </figure>
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/timeline-swim-lanes.jpg"
+                                    alt="Exploration of an event timeline with three swim lanes"></span>
+                                <figcaption class="cap"><small>Exploration 2</small><span>Networks, Applications and Infrastructure on a shared time axis</span></figcaption>
+                            </figure>
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/timeline-cluster-hover.jpg"
+                                    alt="Exploration of hovering a cluster on the timeline"></span>
+                                <figcaption class="cap"><small>Exploration 3</small><span>Hovering a cluster lists the events inside it</span></figcaption>
+                            </figure>
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/synced-maps-france.jpg"
+                                    alt="Exploration of France highlighted on both maps"></span>
+                                <figcaption class="cap"><small>Exploration 4</small><span>A country highlighted on both maps at once</span></figcaption>
+                            </figure>
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/country-side-panel.jpg"
+                                    alt="Exploration of a country side panel"></span>
+                                <figcaption class="cap"><small>Exploration 5</small><span>A country side panel that keeps the maps in view</span></figcaption>
+                            </figure>
+                            <figure class="tile">
+                                <span class="img" data-zoom><img src="assets/casestudy/internet%20weather%20images/web/event-detail.jpg"
+                                    alt="Exploration of an expanded event with a chart and a compare button"></span>
+                                <figcaption class="cap"><small>Exploration 6</small><span>An expanded event with a trend chart and a comparison</span></figcaption>
+                            </figure>
+                        </div>
+                    </div>
+
+                    <!-- 06 OUTCOMES -->
+                    <div class="block reveal" style="margin-top: 140px;">
+                        <div class="sec-head">
+                            <h2><span class="num">06/</span> Outcomes</h2>
+                            <p>The final designs are delivered. We keep collecting feedback and validating with the team
+                                as the product evolves.</p>
+                        </div>
+                        <div class="cards" style="--n: 4;">
+                            <div class="card">
+                                <p class="t">One destination</p>
+                                <p>RUM data from NS1 and synthetic data from CNO in a single experience.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Final designs and prototype</p>
+                                <p>Light and dark themes, plus a working prototype that goes from a global view down to one event.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Clear point of view</p>
+                                <p>Not another troubleshooting tool, but a place to see what is happening, where, and whether it matters.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Handling heavy data</p>
+                                <p>Filter by dimension first, then disclose detail step by step.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="page-bottom"></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="lb" id="lb"><span class="lb-x">Close ✕</span><img alt=""></div>
+
+    <script>
+        (function () {
+            document.documentElement.classList.add('js');
+            var $ = function (s, r) { return (r || document).querySelector(s); };
+            var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+            // scroll reveal
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (es) {
+                    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+                }, { threshold: 0.08 });
+                $$('.reveal').forEach(function (el) { io.observe(el); });
+            } else { $$('.reveal').forEach(function (el) { el.classList.add('in'); }); }
+
+            // progress bar + dock scrollspy
+            var bar = $('#progress');
+            var dockLinks = $$('#dock a');
+            var targets = dockLinks.map(function (a) { return a.getAttribute('href') === '#top' ? document.body : $(a.getAttribute('href')); });
+            function onScroll() {
+                var h = document.documentElement.scrollHeight - window.innerHeight;
+                bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')';
+                var cur = 0;
+                targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < window.innerHeight * 0.4 && i > 0) cur = i; });
+                dockLinks.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
+            onScroll();
+
+            // dashboard viewer: jump tabs, scrollspy, theme toggle
+            var vs = $('#vscroll'), vimg = $('#vimg'), hint = $('#hint');
+            var layerBtns = $$('#layers button');
+            new Image().src = 'assets/casestudy/internet%20weather%20images/web/final/master-dark.jpg';
+            layerBtns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    vs.scrollTo({ top: parseFloat(b.dataset.at) * vimg.clientHeight, behavior: 'smooth' });
+                });
+            });
+            vs.addEventListener('scroll', function () {
+                hint.classList.add('gone');
+                var y = vs.scrollTop / vimg.clientHeight, cur = 0;
+                layerBtns.forEach(function (b, i) { if (y >= parseFloat(b.dataset.at) - 0.03) cur = i; });
+                layerBtns.forEach(function (b, i) { b.classList.toggle('on', i === cur); });
+            }, { passive: true });
+            $$('#theme button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    $$('#theme button').forEach(function (x) { x.classList.toggle('on', x === b); });
+                    vimg.src = 'assets/casestudy/internet%20weather%20images/web/final/master-' + b.dataset.theme + '.jpg';
+                });
+            });
+
+            // explorations scroller
+            var track = $('#track');
+            $('#prev').addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth * 0.7, behavior: 'smooth' }); });
+            $('#next').addEventListener('click', function () { track.scrollBy({ left: track.clientWidth * 0.7, behavior: 'smooth' }); });
+
+            // lightbox
+            var lb = $('#lb'), lbImg = $('img', lb);
+            $$('[data-zoom]').forEach(function (w) {
+                w.addEventListener('click', function () {
+                    var im = $('img', w); lbImg.src = im.src; lbImg.alt = im.alt; lb.classList.add('open');
+                });
+            });
+            lb.addEventListener('click', function () { lb.classList.remove('open'); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
+        })();
+    </script>
+</body>
+
+</html>

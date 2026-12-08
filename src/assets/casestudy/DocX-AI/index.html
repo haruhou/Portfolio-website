@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DocX AI — Carbon Hi-Fi Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400&display=swap');
+
+:root {
+  --background:          #161616;
+  --background-hover:    rgba(141,141,141,.12);
+  --background-selected: rgba(141,141,141,.20);
+  --layer-01:            #262626;
+  --layer-02:            #393939;
+  --layer-03:            #525252;
+  --layer-hover-01:      #333333;
+  --layer-hover-02:      #474747;
+  --layer-selected-01:   #525252;
+  --layer-accent-01:     #393939;
+  --field-01:            #262626;
+  --field-02:            #393939;
+  --border-subtle-00:    #393939;
+  --border-subtle-01:    #474747;
+  --border-strong-01:    #6f6f6f;
+  --border-interactive:  #4589ff;
+  --border-tile-01:      #525252;
+  --text-primary:        #f4f4f4;
+  --text-secondary:      #c6c6c6;
+  --text-placeholder:    #6f6f6f;
+  --text-helper:         #8d8d8d;
+  --text-on-color:       #ffffff;
+  --text-disabled:       rgba(244,244,244,.25);
+  --icon-primary:        #f4f4f4;
+  --icon-secondary:      #c6c6c6;
+  --icon-interactive:    #4589ff;
+  --link-primary:        #78a9ff;
+  --interactive:         #4589ff;
+  --focus:               #ffffff;
+  --support-success:     #42be65;
+  --support-warning:     #f1c21b;
+  --support-error:       #fa4d56;
+  --support-info:        #4589ff;
+  --blue-60:   #0f62fe;
+  --blue-50:   #4589ff;
+  --blue-40:   #78a9ff;
+  --green-40:  #42be65;
+  --purple-50: #a56eff;
+  --pink-50:   #ee5396;
+  --orange-40: #ff832b;
+  --yellow-30: #f1c21b;
+  --red-50:    #fa4d56;
+  --gray-30:   #c6c6c6;
+  --gray-40:   #a8a8a8;
+  --gray-50:   #8d8d8d;
+  --gray-60:   #6f6f6f;
+  --gray-70:   #525252;
+  --gray-80:   #393939;
+  --gray-90:   #262626;
+  --gray-100:  #161616;
+  /* ── Carbon for AI tokens (Gray 100 dark theme) ── */
+  --ai-border-start:       #be95ff;
+  --ai-border-end:         #4589ff;
+  --ai-aura-start:         rgba(190,149,255,.10);
+  --ai-aura-end:           rgba(0,0,0,0);
+  --ai-popover-background: #1c0f30;
+  --ai-label-color:        #be95ff;
+  --font: 'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Custom tooltip ── */
+.cds-tooltip-wrap { position:relative; display:inline-flex; align-items:center; }
+.cds-tooltip-wrap .cds-tooltip {
+  display:none;
+  position:absolute;
+  bottom:calc(100% + 8px);
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--layer-03);
+  color:var(--text-primary);
+  font:400 12px/1.5 var(--font);
+  padding:8px 12px;
+  width:220px;
+  border:1px solid var(--border-subtle-01);
+  z-index:9999;
+  pointer-events:none;
+  box-shadow:0 4px 8px rgba(0,0,0,.4);
+}
+.cds-tooltip-wrap:hover .cds-tooltip { display:block; }
+body { font: 400 14px/1.43 var(--font); background: var(--background); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+
+/* ── Proto chrome ── */
+
+/* ── App Header ── */
+.app-header { height:48px; background:var(--background); border-bottom:1px solid var(--border-subtle-00); display:flex; align-items:center; }
+.app-brand { min-width:240px; padding:0 16px; display:flex; align-items:center; gap:8px; font:600 14px/1 var(--font); letter-spacing:.32px; color:var(--text-primary); border-right:1px solid var(--border-subtle-00); height:100%; transition:min-width .2s ease; }
+.shell.nav-collapsed .app-brand { min-width:48px; }
+.app-brand-icon { width:20px; height:20px; background:var(--blue-60); border-radius:2px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.app-brand-icon svg { fill:#fff; }
+.header-tabs { display:flex; height:100%; flex:1; overflow:hidden; }
+.header-tab { display:flex; align-items:center; gap:6px; padding:0 12px; font:400 12px/1 var(--font); color:var(--text-secondary); border-bottom:2px solid transparent; border-right:1px solid var(--border-subtle-00); cursor:pointer; white-space:nowrap; transition:background .1s,color .1s; }
+.header-tab:hover { background:var(--background-hover); color:var(--text-primary); }
+.header-tab.active { color:var(--text-primary); background:var(--layer-01); border-bottom-color:var(--border-interactive); }
+.header-tab-x { color:var(--text-helper); font-size:10px; margin-left:2px; }
+.header-end { width:48px; height:48px; display:flex; align-items:center; justify-content:center; border-left:1px solid var(--border-subtle-00); color:var(--icon-secondary); cursor:pointer; }
+.header-end:hover { background:var(--background-hover); color:var(--icon-primary); }
+
+/* ── Shell ── */
+.shell { display:flex; height:calc(100vh - 48px); min-height:600px; overflow:hidden; }
+
+/* ── Side nav ── */
+.shell { --nav-w:clamp(168px,20vw,240px); }
+.side-nav { position:relative; width:var(--nav-w); background:var(--background); border-right:1px solid var(--border-subtle-00); display:flex; flex-direction:column; flex-shrink:0; overflow:hidden; transition:width .2s ease; }
+.side-nav.collapsed { width:48px; }
+.side-nav.resizing { transition:none; }
+.snav-resizer { position:absolute; top:0; right:0; width:6px; height:100%; cursor:col-resize; z-index:20; touch-action:none; }
+.snav-resizer:hover, .side-nav.resizing .snav-resizer { background:var(--border-interactive); opacity:.6; }
+.side-nav.collapsed .snav-resizer { display:none; }
+
+/* product header row — toggle is absolutely positioned so it never gets clipped */
+.snav-product { height:48px; padding:0 8px 0 12px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border-subtle-00); flex-shrink:0; position:relative; min-width:0; }
+.snav-picon { width:24px; height:24px; border-radius:4px; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:opacity .2s; }
+.side-nav.collapsed .snav-picon { opacity:0; }
+.snav-ptext { flex:1; min-width:0; padding-right:32px; overflow:hidden; white-space:nowrap; transition:opacity .2s; }
+.side-nav.collapsed .snav-ptext { opacity:0; }
+.snav-pname { font:600 14px/1.2 var(--font); color:var(--text-primary); white-space:nowrap; }
+.snav-psub  { font:400 11px/1.2 var(--font); color:var(--text-secondary); white-space:nowrap; }
+
+/* toggle: absolutely pinned to right edge so overflow:hidden never clips it */
+.snav-toggle { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; background:none; border:none; color:var(--icon-secondary); cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:2px; flex-shrink:0; transition:background .1s,color .1s,right .2s; z-index:10; }
+.snav-toggle:hover { background:var(--background-hover); color:var(--icon-primary); }
+/* when collapsed, pin toggle to centre of the 48px rail */
+.side-nav.collapsed .snav-toggle { right:8px; }
+
+/* nav items */
+.snav-items { padding:8px 0; flex:1; overflow-y:auto; overflow-x:hidden; }
+.snav-item { height:40px; padding:0 12px; display:flex; align-items:center; gap:12px; cursor:pointer; border-left:3px solid transparent; color:var(--text-secondary); font:400 14px/1 var(--font); transition:background .1s; white-space:nowrap; min-width:0; }
+.snav-item:hover { background:var(--background-hover); color:var(--text-primary); }
+.snav-item.active { background:var(--background-selected); border-left-color:var(--border-interactive); color:var(--text-primary); }
+.snav-item-label { overflow:hidden; transition:opacity .2s,max-width .2s; max-width:160px; white-space:nowrap; }
+.side-nav.collapsed .snav-item-label { opacity:0; max-width:0; overflow:hidden; }
+.snav-iicon { width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+/* section divider inside nav */
+.snav-divider { height:1px; background:var(--border-subtle-00); margin:8px 0; }
+.snav-section-label { padding:8px 12px 4px; font:400 11px/1 var(--font); letter-spacing:.32px; text-transform:uppercase; color:var(--text-helper); white-space:nowrap; overflow:hidden; transition:opacity .2s; }
+.side-nav.collapsed .snav-section-label { opacity:0; height:0; padding:0; }
+
+/* Library section — inline tabs in side nav */
+.snav-lib-tabs { display:flex; flex-direction:column; overflow:hidden; }
+
+
+
+/* ── Main content ── */
+.main { flex:1; overflow-y:auto; background:var(--background); display:flex; flex-direction:column; }
+.screen { display:none; flex-direction:column; min-height:100%; }
+.screen.active { display:flex; }
+
+/* ── Page header ── */
+.page-hdr { padding:20px 24px 16px; border-bottom:1px solid var(--border-subtle-00); display:flex; align-items:flex-start; justify-content:space-between; gap:16px; background:var(--background); flex-shrink:0; }
+.page-hdr-left { display:flex; align-items:center; gap:14px; }
+.page-icon { width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.page-title h1 { font:400 20px/1.4 var(--font); color:var(--text-primary); margin-bottom:2px; }
+.page-title p  { font:400 14px/1.4 var(--font); color:var(--text-secondary); }
+.page-hdr-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+
+/* ── Buttons ── */
+.btn { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 15px; font:600 14px/1 var(--font); border:1px solid transparent; cursor:pointer; transition:background .15s,border-color .15s; white-space:nowrap; letter-spacing:.16px; }
+.btn-primary   { background:var(--blue-60); color:#fff; border-color:var(--blue-60); }
+.btn-primary:hover { background:#0353e9; border-color:#0353e9; }
+.btn-secondary { background:var(--layer-02); color:var(--text-primary); border-color:var(--border-strong-01); }
+.btn-secondary:hover { background:var(--layer-hover-02); }
+.btn-ghost { background:transparent; color:var(--link-primary); border-color:transparent; padding:0 4px; }
+.btn-ghost:hover { background:rgba(120,169,255,.08); }
+.btn-sm { height:32px; padding:0 11px; font-size:12px; }
+.btn-icon { padding:0; width:32px; height:32px; justify-content:center; }
+/* btn-ai: primary CTA on Generate screen — uses AI gradient border treatment */
+.btn-ai { background:var(--blue-60); color:#fff; border-color:var(--blue-60); position:relative; }
+.btn-ai:hover { background:#0353e9; border-color:#0353e9; }
+
+/* ── Tag / badge ── */
+.tag { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:10px; font:400 11px/1 var(--font); gap:4px; }
+.tag-blue   { background:rgba(69,137,255,.15); color:var(--blue-40); }
+.tag-purple { background:rgba(165,110,255,.15); color:var(--purple-50); }
+.tag-green  { background:rgba(66,190,101,.15);  color:var(--green-40); }
+.tag-gray   { background:var(--layer-03); color:var(--text-secondary); }
+.tag-orange { background:rgba(255,131,43,.15); color:var(--orange-40); }
+
+/* ── Section label ── */
+.sec-label { font:600 14px/1.29 var(--font); color:var(--text-secondary); margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+
+/* ── Divider ── */
+.divider { height:1px; background:var(--border-subtle-01); margin:0; }
+
+/* ══════════ HOME ══════════ */
+.home-body { padding:24px; flex:1; overflow-y:auto; }
+
+/* ── Content switcher (First time / Recurring) ── */
+.content-switcher { display:flex; height:40px; border:1px solid var(--border-strong-01); width:fit-content; }
+.cs-btn { height:100%; padding:0 20px; font:400 14px/1 var(--font); color:var(--text-secondary); background:transparent; border:none; cursor:pointer; border-right:1px solid var(--border-strong-01); transition:background .1s,color .1s; white-space:nowrap; }
+.cs-btn:last-child { border-right:none; }
+.cs-btn:hover { background:var(--background-hover); color:var(--text-primary); }
+.cs-btn.active { background:var(--layer-03); color:var(--text-primary); }
+
+/* ── Connected badge on Get-started card ── */
+.gs-step-connected .gs-step-num { background:transparent; border-color:var(--support-success); color:var(--support-success); }
+.gs-step-connected .gs-step-name::after { content:' ✓'; color:var(--support-success); font-size:12px; }
+.gs-connected-badge { display:inline-flex; align-items:center; gap:5px; font:400 11px/1 var(--font); color:var(--support-success); margin-bottom:12px; }
+.gs-step-2-active { opacity:1 !important; }
+
+/* ── Hero headline banner ── */
+.home-hero-banner { padding:40px 24px 32px; background:var(--background); flex-shrink:0; }
+.home-hero-banner h1 { font:300 36px/1.2 var(--font); color:var(--text-primary); margin-bottom:4px; }
+.home-hero-banner h1 span { color:var(--text-secondary); }
+.home-hero-banner p  { font:400 14px/1.6 var(--font); color:var(--text-secondary); max-width:560px; margin-top:12px; }
+
+/* ── Get-started card ── */
+.gs-card { background:transparent; border:1px solid var(--border-subtle-01); margin:0 24px 24px; flex-shrink:0; }
+.gs-card-hdr { padding:16px 20px; display:flex; align-items:flex-start; justify-content:space-between; border-bottom:1px solid var(--border-subtle-01); }
+.gs-card-hdr-left { display:flex; flex-direction:column; gap:4px; }
+.gs-eyebrow { font:600 11px/1 var(--font); letter-spacing:.32px; text-transform:uppercase; color:var(--border-interactive); margin-bottom:2px; }
+.gs-card-title { font:600 16px/1.3 var(--font); color:var(--text-primary); }
+.gs-steps { display:grid; grid-template-columns:1fr 1px 1fr 1px 1fr; }
+.gs-step { padding:24px 20px; display:flex; flex-direction:column; gap:0; }
+.gs-step-divider { background:var(--border-subtle-01); }
+.gs-step-num { width:24px; height:24px; background:transparent; border:1px solid var(--border-interactive); display:flex; align-items:center; justify-content:center; font:600 12px/1 var(--font); color:var(--border-interactive); flex-shrink:0; margin-bottom:16px; }
+.gs-step-num.disabled { border-color:var(--border-strong-01); color:var(--text-secondary); }
+.gs-step-name { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:8px; }
+.gs-step-desc { font:400 13px/1.5 var(--font); color:var(--text-secondary); margin-bottom:16px; flex:1; }
+.gs-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.gs-tag { height:24px; padding:0 10px; border:1px solid var(--border-subtle-01); background:transparent; font:400 12px/1 var(--font); color:var(--text-secondary); display:inline-flex; align-items:center; }
+.gs-step-arrow { position:absolute; right:-1px; top:50%; transform:translateY(-50%); width:24px; height:24px; background:transparent; border:1px solid var(--border-subtle-01); display:flex; align-items:center; justify-content:center; color:var(--icon-secondary); font-size:11px; }
+.gs-step-1 { position:relative; }
+.btn-gs-primary { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 16px; font:600 13px/1 var(--font); background:transparent; color:var(--text-primary); border:1px solid var(--border-strong-01); cursor:pointer; transition:background .15s,border-color .15s; }
+.btn-gs-primary:hover { background:var(--background-hover); border-color:var(--text-secondary); }
+.btn-gs-primary.disabled { background:transparent; color:var(--text-disabled); border-color:var(--border-subtle-01); cursor:default; }
+.btn-gs-blue { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 16px; font:600 13px/1 var(--font); background:var(--blue-60); color:#fff; border:1px solid var(--blue-60); cursor:pointer; transition:background .15s,border-color .15s; }
+.btn-gs-blue:hover { background:#0353e9; border-color:#0353e9; }
+
+/* ── AI hero card ── */
+.ai-hero {
+  position: relative;
+  margin-bottom: 24px;
+}
+.ai-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--ai-border-start), var(--ai-border-end));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+.ai-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 20% 0%, var(--ai-aura-start) 0%, var(--ai-aura-end) 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+.ai-hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 20px 20px 16px;
+}
+.ai-hero-label {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 400 11px/1 var(--font);
+  color: var(--ai-label-color);
+  letter-spacing: .32px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.ai-hero-title {
+  font: 400 20px/1.4 var(--font);
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.ai-hero-sub {
+  font: 400 13px/1.5 var(--font);
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.ai-hero-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+/* sub-tiles inside hero */
+.ai-sub-tile {
+  background: transparent;
+  border: 1px solid var(--border-subtle-01);
+  padding: 16px 16px 36px;
+  cursor: pointer;
+  position: relative;
+  min-height: 104px;
+  transition: border-color .2s, background .15s;
+}
+.ai-sub-tile:hover { border-color: var(--border-interactive); background: rgba(69,137,255,.04); }
+.ai-sub-tile .qt-title { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:5px; }
+.ai-sub-tile .qt-desc  { font:400 12px/1.5 var(--font); color:var(--text-secondary); }
+.ai-sub-tile .qt-arr   { position:absolute; bottom:12px; right:14px; color:var(--icon-secondary); font-size:14px; transition:color .2s; }
+.ai-sub-tile:hover .qt-arr { color:var(--border-interactive); }
+
+/* ── ghost stat tiles ── */
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:32px; }
+.stat-tile { background:transparent; border:1px solid var(--border-subtle-01); padding:16px; display:flex; justify-content:space-between; align-items:flex-start; transition:border-color .2s; }
+.stat-tile:hover { border-color:var(--text-secondary); }
+
+/* ── Connect source nudge strip ── */
+.connect-nudge {
+  display: flex; align-items: center; justify-content: space-between;
+  border: 1px solid var(--border-subtle-01);
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  transition: border-color .2s;
+}
+.connect-nudge:hover { border-color: var(--text-secondary); }
+.connect-nudge-text { font:400 13px/1.4 var(--font); color:var(--text-secondary); }
+.connect-nudge-text strong { color:var(--text-primary); font-weight:600; }
+
+/* ── In Progress section ── */
+.inprogress-section { padding:0 24px 24px; flex-shrink:0; }
+.inprogress-label { font:600 14px/1.29 var(--font); color:var(--text-secondary); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.inprogress-label .ip-dot { width:6px; height:6px; border-radius:50%; background:var(--orange-40); flex-shrink:0; }
+.inprogress-tile { background:var(--layer-01); border:1px solid var(--border-subtle-01); padding:14px 16px; display:flex; align-items:center; gap:14px; transition:border-color .2s; }
+.inprogress-tile:hover { border-color:var(--border-strong-01); }
+.ip-file-icon { width:32px; height:32px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--orange-40); }
+.ip-meta { flex:1; min-width:0; }
+.ip-filename { font:600 14px/1.29 var(--font); color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
+.ip-subtitle { font:400 12px/1.4 var(--font); color:var(--text-secondary); }
+.ip-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.ip-delete-btn { background:none; border:none; cursor:pointer; color:var(--icon-secondary); display:flex; align-items:center; justify-content:center; width:32px; height:32px; transition:color .15s; border-radius:2px; }
+.ip-delete-btn:hover { color:var(--support-error); background:rgba(250,77,86,.08); }
+
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:32px; }
+.stat-tile { background:transparent; border:1px solid var(--border-subtle-01); padding:16px; display:flex; justify-content:space-between; align-items:flex-start; transition:border-color .2s; }
+.stat-tile:hover { border-color:var(--text-secondary); }
+.stat-tile .st-num   { font:300 32px/1 var(--font); color:var(--text-secondary); display:block; margin-bottom:4px; }
+.stat-tile .st-label { font:400 12px/1.4 var(--font); color:var(--text-secondary); }
+.stat-tile .st-icon  { color:var(--text-helper); font-size:18px; margin-top:2px; }
+
+/* ── Quick-start catalog tiles (3-up, Carbon Catalog card style) ── */
+.qs-section-label {
+  font:600 14px/1.29 var(--font);
+  color:var(--text-secondary);
+  margin-bottom:12px;
+}
+.qs-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.qs-tile {
+  background:var(--layer-01);
+  padding:24px 20px 44px;
+  display:flex;
+  flex-direction:column;
+  min-height:240px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+}
+/* gradient hover overlay — sits between background and content */
+.qs-tile::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 20% 0%, rgba(190,149,255,.13) 0%, rgba(69,137,255,.08) 50%, transparent 80%);
+  opacity:0;
+  transition:opacity .2s ease;
+  pointer-events:none;
+  z-index:0;
+}
+.qs-tile:hover::before { opacity:1; }
+/* bottom border highlight on hover (Carbon clickable tile) */
+.qs-tile::after {
+  content:'';
+  position:absolute;
+  bottom:0; left:0; right:0;
+  height:3px;
+  background:var(--border-interactive);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .15s ease;
+  pointer-events:none;
+  z-index:1;
+}
+.qs-tile:hover::after { transform:scaleX(1); }
+/* all direct children sit above the gradient overlay */
+.qs-tile > * { position:relative; z-index:2; }
+/* Circular product icon — matches IBM catalog tile style */
+.qs-tile-icon {
+  width:40px; height:40px;
+  border-radius:50%;
+  background:var(--layer-02);
+  border:1.5px solid var(--border-subtle-01);
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:20px;
+  color:var(--link-primary);
+  flex-shrink:0;
+}
+.qs-tile-icon svg { width:20px; height:20px; }
+.qs-tile-title { font:600 16px/1.29 var(--font); color:var(--text-primary); margin-bottom:2px; }
+.qs-tile-type  { font:400 12px/1.33 var(--font); color:var(--text-secondary); margin-bottom:16px; }
+.qs-tile-desc  { font:400 14px/1.5 var(--font); color:var(--text-secondary); flex:1; }
+/* Arrow link — pinned bottom-right of tile */
+.qs-tile-link  {
+  position:absolute;
+  bottom:16px; right:16px;
+  display:inline-flex; align-items:center;
+  background:none; border:none; padding:0;
+  color:var(--link-primary);
+  cursor:pointer;
+  z-index:2;
+}
+.qs-tile-link:hover { color:var(--blue-40); }
+
+/* ── Manage and explore ghost tiles ── */
+.me-tiles {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+}
+.me-tile {
+  background:var(--layer-01);
+  border:1px solid var(--border-subtle-01);
+  padding:16px 16px 40px;
+  display:flex;
+  flex-direction:column;
+  min-height:120px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .2s;
+}
+.me-tile:hover { border-color:var(--border-strong-01); }
+.me-tile-top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.me-tile-label {
+  font:600 14px/1.29 var(--font);
+  color:var(--text-secondary);
+  flex:1;
+  padding-right:8px;
+}
+.me-tile-icon {
+  color:var(--icon-secondary);
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+}
+.me-tile:hover .me-tile-icon { color:var(--icon-primary); }
+.me-tile-num {
+  font:300 32px/1 var(--font);
+  color:var(--text-secondary);
+  flex:1;
+}
+
+/* ── Learn and connect resource cards ── */
+.lc-section { margin:0 24px 32px; }
+.lc-tiles {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.lc-tile {
+  background:transparent;
+  border:1px solid var(--border-subtle-01);
+  padding:20px 20px 16px;
+  display:flex;
+  flex-direction:column;
+  min-height:180px;
+  cursor:pointer;
+  position:relative;
+  transition:border-color .2s;
+}
+.lc-tile:hover { border-color:var(--border-strong-01); }
+.lc-tile-title { font:600 16px/1.29 var(--font); color:var(--text-primary); margin-bottom:8px; }
+.lc-tile-desc  { font:400 13px/1.5 var(--font); color:var(--text-secondary); flex:1; }
+.lc-tile-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid var(--border-subtle-01);
+}
+.lc-tile-badge {
+  display:inline-flex; align-items:center;
+  height:20px; padding:0 10px;
+  border:1px solid var(--border-strong-01);
+  border-radius:10px;
+  font:400 11px/1 var(--font);
+  color:var(--text-secondary);
+}
+.lc-tile-meta {
+  display:flex; align-items:center; gap:10px;
+  font:400 12px/1 var(--font);
+  color:var(--text-helper);
+}
+.lc-tile-coming {
+  font:400 12px/1 var(--font);
+  color:var(--text-helper);
+  font-style:italic;
+}
+/* external link icon — top-right */
+.lc-tile-ext {
+  position:absolute;
+  top:16px; right:16px;
+  color:var(--icon-secondary);
+  display:flex;
+  transition:color .15s;
+}
+.lc-tile:hover .lc-tile-ext { color:var(--link-primary); }
+/* coming-soon overlay — dims the tile */
+.lc-tile.coming-soon {
+  cursor:default;
+  opacity:.55;
+}
+.lc-tile.coming-soon:hover { border-color:var(--border-subtle-01); opacity:.65; }
+
+.how-section { margin-bottom:40px; margin-top:40px; }
+.how-section h2 { font:400 20px/1.4 var(--font); color:var(--text-primary); text-align:center; margin-bottom:24px; }
+.how-steps { display:grid; grid-template-columns:repeat(3,1fr); position:relative; }
+.how-steps::before { content:''; position:absolute; top:19px; left:calc(16.67% + 20px); right:calc(16.67% + 20px); height:1px; background:var(--border-subtle-01); }
+.how-step { text-align:center; padding:8px 16px; position:relative; z-index:1; border-radius:2px; transition:background .15s; }
+.how-step:hover { background:var(--background-hover); }
+.how-step:hover .step-num { border-color:var(--border-interactive); color:var(--border-interactive); }
+.step-num { width:40px; height:40px; border-radius:50%; background:transparent; border:1px solid var(--blue-40); color:var(--blue-40); font:600 16px/1 var(--font); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; transition:border-color .15s,color .15s; }
+.step-title { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:6px; }
+.step-desc  { font:400 12px/1.5 var(--font); color:var(--text-secondary); }
+
+.faq-section { margin-top:40px; }
+.faq-section h2 { font:400 20px/1.4 var(--font); color:var(--text-primary); text-align:center; margin-bottom:16px; }
+.faq-row { border-top:1px solid var(--border-subtle-01); display:flex; align-items:center; justify-content:space-between; padding:14px 0; cursor:pointer; }
+.faq-row:last-of-type { border-bottom:1px solid var(--border-subtle-01); }
+.faq-row:hover { color:var(--text-primary); }
+.faq-row span { font:400 14px/1.43 var(--font); color:var(--text-primary); }
+.faq-chevron { color:var(--icon-secondary); font-size:11px; }
+.faq-more { text-align:right; margin-top:8px; font:400 12px/1.4 var(--font); color:var(--link-primary); cursor:pointer; }
+
+/* ══════════ CONNECT ══════════ */
+.connect-body { padding:20px 24px 24px; flex:1; overflow-y:auto; }
+.connect-desc { font:400 14px/1.6 var(--font); color:var(--text-secondary); padding:0 0 20px; }
+
+/* Responsive source card grid — max 3 columns, auto-reflows below */
+.src-cards {
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:16px;
+  align-items:start;
+}
+/* Each column stacks its own cards, so expanding one only pushes down the card beneath it */
+.src-col { display:flex; flex-direction:column; gap:16px; min-width:0; }
+@media (max-width:860px) {
+  .src-cards { grid-template-columns:repeat(2, 1fr); }
+}
+@media (max-width:520px) {
+  .src-cards { grid-template-columns:1fr; }
+}
+
+/* Card shell */
+.src-card-wrap {
+  display:flex;
+  flex-direction:column;
+  background:var(--layer-01);
+  border:1px solid var(--border-subtle-01);
+  transition:border-color .2s;
+}
+.src-card-wrap:not(.src-open) {
+  min-height:250px;
+}
+.src-card-wrap:hover { border-color:var(--border-strong-01); }
+.src-card-wrap.src-connected { border-left:3px solid var(--support-success); }
+
+/* Card header — always visible; flex:1 so footer stays pinned to bottom in stretched grid rows */
+.src-card {
+  padding:20px 20px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  cursor:pointer;
+  flex:1;
+}
+.src-logo {
+  width:36px; height:36px;
+  border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  margin-bottom:12px;
+}
+.src-name { font:600 16px/1.29 var(--font); color:var(--text-primary); margin-bottom:8px; }
+.src-desc { font:400 13px/1.5 var(--font); color:var(--text-secondary); margin-bottom:16px; flex:1; }
+
+/* Tag row */
+.src-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:0; }
+.src-tag {
+  height:22px; padding:0 10px;
+  border:1px solid var(--border-strong-01);
+  border-radius:11px;
+  font:400 11px/1 var(--font);
+  color:var(--text-secondary);
+  display:inline-flex; align-items:center;
+}
+.src-tag.connected { border-color:var(--support-success); color:var(--support-success); }
+
+/* Card footer — "Add source" link */
+.src-card-footer {
+  border-top:1px solid var(--border-subtle-01);
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.src-action {
+  background:none; border:none;
+  font:400 14px/1.43 var(--font);
+  color:var(--link-primary);
+  cursor:pointer; padding:0;
+}
+.src-action:hover { text-decoration:underline; }
+.src-action:disabled { color:var(--text-disabled); cursor:default; text-decoration:none; }
+
+/* Chevron toggle icon in footer */
+.src-chev {
+  color:var(--icon-secondary);
+  display:flex; align-items:center;
+  cursor:pointer;
+  background:none; border:none; padding:0;
+  transition:transform .2s, color .15s;
+}
+.src-chev:hover { color:var(--icon-primary); }
+.src-card-wrap.src-open .src-chev { transform:rotate(180deg); }
+
+/* Expand panel — in-flow so it pushes rows below when open */
+.src-panel {
+  display:none;
+  flex-direction:column;
+  gap:16px;
+  padding:20px;
+  border-top:1px solid var(--border-subtle-01);
+  background:var(--layer-02);
+}
+.src-card-wrap.src-open .src-panel { display:flex; }
+
+/* Reuse existing gh-* form styles inside src-panel */
+.src-left { display:flex; align-items:flex-start; gap:12px; flex:1; }
+
+/* ── GitHub connect panel ── */
+.gh-panel { background:var(--layer-02); border:1px solid var(--border-subtle-01); border-top:none; padding:20px 20px 20px; display:none; flex-direction:column; gap:16px; }
+.gh-panel.open { display:flex; }
+.gh-panel-hdr { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.gh-panel-hdr-left { display:flex; align-items:center; gap:10px; flex:1; }
+.gh-panel-title { font:600 16px/1.25 var(--font); color:var(--text-primary); }
+.gh-panel-desc { font:400 14px/1.5 var(--font); color:var(--text-secondary); }
+.gh-hide-btn { background:none; border:none; color:var(--link-primary); cursor:pointer; font:400 14px/1 var(--font); padding:0; flex-shrink:0; }
+.gh-hide-btn:hover { text-decoration:underline; }
+/* content switcher */
+.gh-switcher { display:flex; border:1px solid var(--border-subtle-01); background:var(--layer-03); }
+.gh-sw-btn { flex:1; padding:11px 16px; font:400 14px/1 var(--font); color:var(--text-secondary); background:transparent; border:none; cursor:pointer; text-align:left; transition:background .1s,color .1s; }
+.gh-sw-btn.active { background:var(--layer-01); color:var(--text-primary); font-weight:600; }
+.gh-sw-btn:not(.active):hover { background:var(--layer-hover-03); }
+/* form fields inside panel */
+.gh-field { display:flex; flex-direction:column; gap:6px; }
+.gh-label { font:600 12px/1.33 var(--font); color:var(--text-primary); }
+.gh-input-row { display:flex; align-items:stretch; gap:0; }
+.gh-input { flex:1; background:var(--field-01); border:1px solid var(--border-strong-01); border-right:none; color:var(--text-primary); font:400 14px/1.43 var(--font); padding:10px 12px; outline:none; }
+.gh-input:focus { outline:2px solid var(--focus); outline-offset:-2px; }
+.gh-input::placeholder { color:var(--text-placeholder); }
+.gh-input-icon { background:var(--field-01); border:1px solid var(--border-strong-01); border-left:none; display:flex; align-items:center; padding:0 10px; color:var(--icon-secondary); cursor:pointer; }
+.gh-input-icon:hover { color:var(--icon-primary); }
+.gh-link { font:400 12px/1 var(--font); color:var(--link-primary); cursor:pointer; align-self:center; margin-left:12px; flex-shrink:0; white-space:nowrap; }
+.gh-link:hover { text-decoration:underline; }
+.gh-add-btn { width:40px; background:var(--interactive-01,#0f62fe); border:none; color:#fff; font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; border-left:none; flex-shrink:0; }
+.gh-add-btn:hover { background:#0353e9; }
+.gh-connect-btn { align-self:flex-start; background:var(--layer-03); border:1px solid var(--border-subtle-01); color:var(--text-disabled); font:400 14px/1.43 var(--font); padding:9px 20px; cursor:default; }
+.gh-connect-btn.ready { background:var(--interactive-01,#0f62fe); border-color:transparent; color:#fff; cursor:pointer; }
+.gh-connect-btn.ready:hover { background:#0353e9; }
+/* token confirmed notice */
+.gh-token-notice { display:none; align-items:center; gap:6px; font:400 12px/1.4 var(--font); color:var(--support-success); margin-top:4px; }
+.gh-token-notice.visible { display:flex; }
+.gh-token-notice svg { flex-shrink:0; }
+/* source added success modal */
+.src-added-overlay { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:1000; display:none; align-items:center; justify-content:center; }
+.src-added-overlay.open { display:flex; }
+.src-added-modal { background:var(--layer-01); border:1px solid var(--border-subtle-01); width:100%; max-width:420px; padding:32px; display:flex; flex-direction:column; gap:20px; position:relative; }
+.src-added-modal-icon { width:40px; height:40px; border-radius:50%; background:rgba(66,190,101,.15); display:flex; align-items:center; justify-content:center; }
+.src-added-modal h2 { font:600 18px/1.3 var(--font); color:var(--text-primary); }
+.src-added-modal p { font:400 14px/1.6 var(--font); color:var(--text-secondary); }
+.src-added-modal-actions { display:flex; justify-content:flex-end; }
+.src-added-close { position:absolute; top:16px; right:16px; background:none; border:none; color:var(--icon-secondary); cursor:pointer; padding:4px; display:flex; }
+.src-added-close:hover { color:var(--icon-primary); }
+/* repo tag list */
+.gh-repo-list { display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+.gh-repo-tag { display:flex; align-items:center; gap:8px; background:var(--layer-03); border:1px solid var(--border-subtle-01); padding:6px 10px; font:400 13px/1 var(--font); color:var(--text-secondary); }
+.gh-repo-tag span { flex:1; }
+.gh-repo-tag button { background:none; border:none; cursor:pointer; color:var(--icon-secondary); display:flex; padding:0; }
+.gh-repo-tag button:hover { color:var(--text-error); }
+
+/* ══════════ FROM-SECTIONS TEARSHEET ══════════ */
+.ts-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.65);
+  z-index:900;
+  display:none;
+}
+.ts-overlay.open { display:block; }
+.ts-panel {
+  position:fixed;
+  width:80vw;
+  height:calc(100vh - 32px);
+  top:16px; left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:var(--layer-01);
+  z-index:901;
+  display:none;
+  flex-direction:column;
+  border:1px solid var(--border-subtle-01);
+  opacity:0;
+  transition:opacity .18s ease, transform .18s ease;
+}
+.ts-panel.open { display:flex; opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* tearsheet outer layout: header / two-col-body / footer */
+.ts-outer-body {
+  flex:1; display:flex; overflow:hidden;
+}
+/* left side: form + drag */
+.ts-left-col {
+  flex:0 0 54%; display:flex; flex-direction:column; overflow:hidden;
+  border-right:1px solid var(--border-subtle-01);
+}
+/* right side: document preview */
+.ts-preview-col {
+  flex:1; display:flex; flex-direction:column; overflow:hidden;
+  background:var(--layer-01);
+}
+.ts-preview-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 16px;
+  border-bottom:1px solid var(--border-subtle-01);
+  flex-shrink:0;
+}
+.ts-preview-hdr-lbl {
+  font:600 11px/1 var(--font); text-transform:uppercase; letter-spacing:.32px; color:var(--text-secondary);
+}
+.ts-live-badge {
+  font:600 11px/1 var(--font); padding:3px 8px;
+  border:1px solid var(--border-interactive); color:var(--border-interactive);
+  letter-spacing:.16px;
+}
+.ts-preview-body {
+  flex:1; overflow-y:auto; padding:24px 20px;
+  background:#3d3d3d;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0;
+}
+/* A4 page — fixed proportions (A4 = 210×297mm; at 520px wide → 735px tall) */
+.ts-paper {
+  background:#fff; color:#1a1a1a;
+  width:100%; max-width:520px;
+  /* A4 aspect: min one page tall, grows for more content */
+  min-height:735px;
+  margin:0 0 16px 0;
+  padding:40px 44px;
+  font-family:'IBM Plex Sans', sans-serif;
+  position:relative;
+  box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+/* Visual page-break divider between pages */
+.ts-page-break {
+  width:100%; max-width:520px;
+  height:0;
+  border-top:2px dashed #bbb;
+  margin:0 0 16px 0;
+  position:relative;
+}
+.ts-page-break::before {
+  content:'— page break —';
+  position:absolute;
+  top:-9px; left:50%;
+  transform:translateX(-50%);
+  background:#3d3d3d;
+  padding:0 8px;
+  font:400 10px/1 sans-serif;
+  color:#aaa;
+  white-space:nowrap;
+}
+.ts-paper-co { font:700 11px/1.4 sans-serif; color:#1a1a1a; text-transform:uppercase; letter-spacing:.5px; }
+.ts-paper-abn { font:400 11px/1.4 sans-serif; color:#555; margin-top:2px; }
+.ts-paper-period-lbl { font:400 10px/1 sans-serif; color:#888; text-align:right; }
+.ts-paper-period-val { font:700 12px/1 sans-serif; color:#1a1a1a; text-align:right; margin-top:3px; }
+.ts-paper-rule { border:none; border-bottom:2px solid; border-image:linear-gradient(90deg,#7c3aed,#2563eb) 1; margin:14px 0; }
+.ts-paper-title { font:700 18px/1.3 sans-serif; text-align:center; color:#1a1a1a; margin-bottom:4px; }
+.ts-paper-subtitle { font:400 11px/1 sans-serif; text-align:center; color:#888; margin-bottom:24px; }
+.ts-paper-section { margin-bottom:20px; }
+.ts-paper-sec-hdr { display:flex; align-items:baseline; gap:6px; margin-bottom:6px; }
+.ts-paper-sec-num { font:700 12px/1 sans-serif; color:#2563eb; }
+.ts-paper-sec-name { font:700 12px/1 sans-serif; color:#1a1a1a; text-transform:uppercase; letter-spacing:.5px; }
+.ts-paper-sec-body { font:400 11px/1.6 sans-serif; color:#444; border-top:1px solid #e5e7eb; padding-top:8px; }
+.ts-paper-footer { text-align:center; font:400 10px/1 sans-serif; color:#aaa; border-top:1px solid #e5e7eb; padding-top:10px; margin-top:32px; }
+.ts-paper-empty { font:400 12px/1.6 sans-serif; color:#bbb; text-align:center; padding:40px 0; }
+
+/* header */
+.ts-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 24px;
+  border-bottom:1px solid var(--border-subtle-01);
+  flex-shrink:0;
+}
+.ts-title { font:600 20px/1.25 var(--font); color:var(--text-primary); }
+.ts-close { background:none; border:none; color:var(--icon-secondary); cursor:pointer; padding:4px; display:flex; }
+.ts-close:hover { color:var(--text-primary); }
+
+/* scrollable body */
+.ts-body { flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:20px; }
+
+/* text fields */
+.ts-field { display:flex; flex-direction:column; gap:6px; }
+.ts-label { font:600 12px/1.33 var(--font); color:var(--text-primary); letter-spacing:.16px; }
+.ts-input { background:transparent; border:none; border-bottom:1px solid var(--border-strong-01); color:var(--text-primary); font:400 14px/1.43 var(--font); padding:8px 0; outline:none; width:100%; }
+.ts-input:focus { border-bottom-color:var(--border-interactive); }
+.ts-input::placeholder { color:var(--text-placeholder); }
+.ts-textarea { background:transparent; border:none; border-bottom:1px solid var(--border-strong-01); color:var(--text-primary); font:400 14px/1.43 var(--font); padding:8px 0 16px; outline:none; width:100%; resize:none; min-height:28px; }
+.ts-textarea:focus { border-bottom-color:var(--border-interactive); }
+.ts-textarea::placeholder { color:var(--text-placeholder); }
+
+/* instruction text */
+.ts-instruction { font:400 12px/1.5 var(--font); color:var(--text-secondary); }
+
+/* two-column drag area */
+.ts-columns { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* search bar */
+.ts-search-wrap { position:relative; }
+.ts-search { width:100%; background:var(--field-01); border:1px solid var(--border-subtle-01); color:var(--text-primary); font:400 14px/1 var(--font); padding:9px 36px 9px 12px; outline:none; box-sizing:border-box; }
+.ts-search:focus { outline:2px solid var(--focus); outline-offset:-2px; }
+.ts-search::placeholder { color:var(--text-placeholder); }
+.ts-search-add { position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--link-primary); cursor:pointer; font-size:18px; line-height:1; padding:0; display:flex; align-items:center; }
+
+/* left source panel */
+.ts-src-panel { background:var(--layer-02); border:1px solid var(--border-subtle-01); display:flex; flex-direction:column; overflow:hidden; }
+.ts-src-hdr { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-bottom:1px solid var(--border-subtle-01); }
+.ts-src-hdr-lbl { font:600 11px/1 var(--font); text-transform:uppercase; letter-spacing:.32px; color:var(--text-secondary); }
+.ts-src-hdr-req { font:400 11px/1 var(--font); color:var(--purple-50); }
+.ts-src-list { overflow-y:auto; max-height:340px; }
+.ts-src-row { display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--border-subtle-01); cursor:grab; user-select:none; transition:background .1s; }
+.ts-src-row:last-child { border-bottom:none; }
+.ts-src-row:hover { background:var(--layer-hover-02); }
+.ts-src-row.dragging { opacity:.4; }
+.ts-src-row.selected { background:var(--layer-selected-01); border-left:2px solid var(--purple-50); }
+.ts-drag-handle { color:var(--icon-secondary); flex-shrink:0; cursor:grab; }
+.ts-src-name { flex:1; font:400 13px/1.43 var(--font); color:var(--text-primary); }
+.ts-src-add { background:none; border:none; color:var(--icon-secondary); cursor:pointer; font-size:16px; line-height:1; padding:2px 4px; display:flex; }
+.ts-src-add:hover { color:var(--link-primary); }
+/* helpers sub-section */
+.ts-helpers-hdr { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-top:1px solid var(--border-subtle-01); border-bottom:1px solid var(--border-subtle-01); background:var(--layer-02); }
+
+/* right canvas panel */
+.ts-canvas { background:var(--layer-02); border:1px solid var(--border-subtle-01); display:flex; flex-direction:column; overflow:hidden; }
+/* locked data ingestion tile */
+.ts-auto-tile { background:var(--layer-03); padding:10px 14px; border-bottom:1px solid var(--border-subtle-01); }
+.ts-auto-badge { display:inline-flex; align-items:center; background:var(--gray-60); color:var(--text-secondary); font:600 10px/1 var(--font); text-transform:uppercase; letter-spacing:.32px; padding:2px 7px; margin-bottom:6px; }
+.ts-auto-name { font:600 14px/1.29 var(--font); color:var(--text-primary); }
+.ts-auto-desc { font:400 12px/1.43 var(--font); color:var(--text-secondary); }
+/* drop zone */
+.ts-drop-zone { flex:1; overflow-y:auto; padding:8px; min-height:140px; position:relative; }
+.ts-drop-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:400 13px/1.5 var(--font); color:var(--text-helper); pointer-events:none; }
+/* connector dot between tiles */
+.ts-connector { width:8px; height:8px; border-radius:50%; background:var(--border-strong-01); margin:2px auto; flex-shrink:0; }
+/* canvas section tile */
+.ts-canvas-tile { display:flex; align-items:center; gap:8px; background:var(--layer-03); border:1px solid var(--border-subtle-01); padding:9px 10px; cursor:grab; user-select:none; }
+.ts-canvas-tile:active { cursor:grabbing; }
+.ts-canvas-tile.drag-over { outline:2px solid var(--border-interactive); }
+.ts-tile-num { font:600 12px/1 var(--font); color:var(--text-secondary); width:16px; text-align:center; flex-shrink:0; }
+.ts-content-badge { background:var(--purple-50); color:#fff; font:600 10px/1 var(--font); text-transform:uppercase; letter-spacing:.16px; padding:2px 6px; flex-shrink:0; }
+.ts-tile-name { flex:1; font:400 13px/1.43 var(--font); color:var(--text-primary); }
+.ts-tile-actions { display:flex; gap:2px; flex-shrink:0; }
+.ts-tile-btn { background:none; border:none; color:var(--icon-secondary); cursor:pointer; padding:3px 5px; display:flex; font-size:12px; }
+.ts-tile-btn:hover { color:var(--text-primary); }
+/* status bar */
+.ts-status { padding:8px 12px; font:400 12px/1 var(--font); color:var(--text-secondary); border-top:1px solid var(--border-subtle-01); flex-shrink:0; }
+.ts-status.ready { color:var(--support-success); }
+
+/* bob-write checkbox row */
+.ts-check-row { display:flex; gap:12px; align-items:flex-start; }
+.ts-checkbox { width:16px; height:16px; accent-color:var(--interactive); flex-shrink:0; margin-top:2px; cursor:pointer; }
+.ts-check-label { font:600 14px/1.43 var(--font); color:var(--text-primary); cursor:pointer; }
+.ts-check-desc { font:400 12px/1.5 var(--font); color:var(--text-secondary); margin-top:3px; }
+
+/* footer */
+.ts-footer { display:flex; justify-content:flex-end; align-items:center; gap:8px; padding:12px 24px; border-top:1px solid var(--border-subtle-01); flex-shrink:0; background:var(--layer-01); }
+.ts-footer-cancel { padding:10px 20px; background:var(--layer-02); border:1px solid var(--border-subtle-01); color:var(--text-primary); font:400 14px/1.43 var(--font); cursor:pointer; }
+.ts-footer-cancel:hover { background:var(--layer-hover-02); }
+.ts-footer-create { padding:10px 20px; background:var(--layer-03); border:1px solid transparent; color:var(--text-disabled); font:400 14px/1.43 var(--font); cursor:default; }
+.ts-footer-create.ready { background:var(--interactive-01,#0f62fe); border-color:transparent; color:#fff; cursor:pointer; }
+.ts-footer-create.ready:hover { background:#0353e9; }
+
+/* ══════════ BUILD ══════════ */
+.cds-tabs { display:flex; border-bottom:1px solid var(--border-subtle-01); background:var(--background); padding:0 24px; flex-shrink:0; }
+.cds-tab  { height:40px; padding:0 16px; display:flex; align-items:center; gap:8px; font:400 14px/1 var(--font); color:var(--text-secondary); cursor:pointer; border-bottom:2px solid transparent; background:none; border-top:none; border-left:none; border-right:none; transition:color .1s; }
+.cds-tab:hover { color:var(--text-primary); }
+.cds-tab.active { color:var(--text-primary); border-bottom-color:var(--border-interactive); }
+
+.build-body { padding:0 24px 24px; flex:1; overflow-y:auto; background:var(--background); }
+.build-intro { font:400 14px/1.6 var(--font); color:var(--text-secondary); margin-bottom:16px; }
+
+.cc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
+.cc-tile { background:var(--layer-01); border:1px solid var(--border-subtle-01); padding:16px 16px 36px; cursor:pointer; transition:border-color .2s,background .15s; position:relative; min-height:104px; }
+.cc-tile:hover { border-color:var(--border-interactive); background:rgba(69,137,255,.04); }
+.cc-ico   { font-size:18px; color:var(--icon-secondary); margin-bottom:8px; }
+.cc-title { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:4px; }
+.cc-desc  { font:400 12px/1.4 var(--font); color:var(--text-secondary); }
+.cc-arr   { position:absolute; bottom:12px; right:14px; color:var(--link-primary); font-size:14px; }
+
+/* ── Sections tab ── */
+.sec-toolbar { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.sec-search { flex:1; background:var(--field-02); border:none; border-bottom:1px solid var(--border-strong-01); color:var(--text-primary); font:400 14px/1.43 var(--font); font-family:var(--font); padding:0 12px; height:40px; outline:none; transition:border-color .15s; }
+.sec-search::placeholder { color:var(--text-placeholder); }
+.sec-search:focus { border-bottom-color:var(--focus); outline:2px solid var(--focus); outline-offset:-2px; }
+.sec-filter { background:var(--field-02); border:none; border-bottom:1px solid var(--border-strong-01); color:var(--text-primary); font:400 14px/1.43 var(--font); font-family:var(--font); padding:0 32px 0 12px; height:40px; width:140px; appearance:none; -webkit-appearance:none; outline:none; cursor:pointer; }
+.sec-filter-wrap { position:relative; flex-shrink:0; }
+.sec-filter-wrap::after { content:'▾'; position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--icon-secondary); pointer-events:none; font-size:11px; }
+.sec-count { font:400 12px/1.4 var(--font); color:var(--text-secondary); margin-bottom:20px; }
+.sec-group-label { font:600 11px/1.33 var(--font); letter-spacing:.32px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+.sec-group-desc { font:400 13px/1.5 var(--font); color:var(--text-secondary); margin-bottom:16px; }
+.sec-cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px; }
+.sec-card { background:var(--layer-01); border:1px solid var(--border-subtle-01); padding:20px 20px 16px; display:flex; flex-direction:column; transition:background .15s; }
+.sec-card:hover { background:var(--layer-hover-01); border-color:var(--border-strong-01); }
+.sec-card-wf { display:flex; align-items:center; gap:5px; font:400 11px/1 var(--font); letter-spacing:.32px; text-transform:uppercase; color:var(--text-helper); margin-bottom:10px; }
+.sec-card-name { font:600 16px/1.29 var(--font); color:var(--text-primary); margin-bottom:0; flex:1; }
+.sec-card-desc { display:none; }
+.sec-card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:20px; }
+.sec-card-footer-icons { display:flex; align-items:center; gap:12px; }
+.btn-view { display:inline-flex; align-items:center; height:32px; padding:0 16px; font:400 14px/1 var(--font); background:transparent; color:var(--text-primary); border:1px solid var(--border-strong-01); cursor:pointer; transition:background .15s,border-color .15s; }
+.btn-view:hover { background:var(--background-hover); border-color:var(--text-secondary); }
+.sec-card-dl { color:var(--icon-secondary); cursor:pointer; display:flex; align-items:center; transition:color .15s; }
+.sec-card-dl:hover { color:var(--icon-primary); }
+.sec-card-del { color:var(--icon-secondary); cursor:pointer; display:flex; align-items:center; transition:color .15s; }
+.sec-card-del:hover { color:var(--support-error); }
+
+.cds-table { width:100%; border-collapse:collapse; margin-bottom:28px; }
+.cds-table thead tr { background:var(--layer-accent-01); border-bottom:1px solid var(--border-subtle-01); }
+.cds-table th { padding:12px 16px; font:600 11px/1.29 var(--font); color:var(--text-secondary); text-align:left; letter-spacing:.32px; text-transform:uppercase; white-space:nowrap; }
+.cds-table td { padding:12px 16px; font:400 14px/1.43 var(--font); color:var(--text-primary); border-bottom:1px solid var(--border-subtle-01); vertical-align:middle; }
+.cds-table tbody tr { background:var(--layer-02); }
+.cds-table tbody tr:hover { background:var(--layer-hover-02); }
+
+.wf-card { background:var(--layer-02); border:1px solid var(--border-subtle-01); margin-bottom:12px; }
+.wf-card-hdr { padding:14px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border-subtle-01); }
+
+/* ── Sample workflow card ── */
+.wf-sample-card { background:var(--layer-01); border:1px solid var(--border-subtle-01); margin-bottom:20px; }
+.wf-sample-card:hover { border-color:var(--border-strong-01); }
+.wf-sample-row { padding:14px 16px; display:flex; align-items:center; gap:12px; }
+.wf-sample-icon { width:32px; height:32px; background:var(--layer-accent-01); border-radius:4px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.wf-sample-meta { flex:1; min-width:0; }
+.wf-sample-name { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:3px; }
+.wf-sample-desc { font:400 12px/1.5 var(--font); color:var(--text-secondary); }
+.wf-sample-tags { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.wf-sample-actions { display:flex; align-items:center; gap:2px; flex-shrink:0; }
+/* hover-only icons — hidden by default, shown on card hover */
+.wf-hover-icon { background:none; border:none; cursor:pointer; width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:var(--icon-secondary); border-radius:2px; opacity:0; pointer-events:none; transition:opacity .15s, color .15s, background .15s; }
+.wf-sample-card:hover .wf-hover-icon { opacity:1; pointer-events:auto; }
+.wf-hover-icon:hover { background:var(--background-hover); color:var(--icon-primary); }
+.wf-hover-icon[title="Delete"]:hover { color:var(--support-error); background:rgba(250,77,86,.08); }
+/* always-visible dropdown toggle */
+.wf-dropdown-btn { background:none; border:none; cursor:pointer; width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:var(--icon-secondary); border-radius:2px; transition:color .15s, background .15s; }
+.wf-dropdown-btn:hover { background:var(--background-hover); color:var(--icon-primary); }
+.wf-dropdown-btn .wf-chev { transition:transform .2s; display:inline-block; }
+.wf-dropdown-btn.open .wf-chev { transform:rotate(180deg); }
+/* sections panel — collapsed by default */
+.wf-sample-panel { display:none; border-top:1px solid var(--border-subtle-01); }
+.wf-sample-panel.open { display:block; }
+.wf-icon { width:32px; height:32px; border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.wf-name { font:600 14px/1.29 var(--font); color:var(--text-primary); }
+.wf-sub  { font:400 12px/1.4 var(--font); color:var(--text-secondary); }
+.wf-acts { display:flex; gap:4px; margin-left:auto; }
+
+.acc-body { padding:12px 16px; }
+.acc-hdr  { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.acc-hdr span { font:600 11px/1 var(--font); text-transform:uppercase; letter-spacing:.32px; color:var(--text-secondary); }
+.mandatory-lbl { font:600 11px/1.33 var(--font); letter-spacing:.32px; text-transform:uppercase; color:var(--text-secondary); padding:4px 0; border-bottom:1px solid var(--border-subtle-01); margin-bottom:4px; }
+.sec-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-subtle-01); }
+.sec-row-num  { font:400 12px/1 var(--font-mono); color:var(--text-secondary); width:16px; text-align:right; flex-shrink:0; }
+.sec-row-name { flex:1; font:400 14px/1.43 var(--font); color:var(--text-primary); }
+.sec-row-edit { color:var(--icon-secondary); font-size:14px; cursor:pointer; }
+.sec-row-edit:hover { color:var(--icon-primary); }
+
+/* ══════════ GENERATE ══════════ */
+.gen-body { padding:24px; display:flex; flex-direction:column; gap:20px; flex:1; overflow-y:auto; }
+/* AI gradient border on the Generate form card */
+.form-card {
+  background: var(--layer-02);
+  padding: 24px;
+  border: 1px solid transparent;
+  position: relative;
+}
+.form-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--ai-border-start), var(--ai-border-end));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Subtle AI aura glow behind the form card */
+.form-card-wrap {
+  position: relative;
+}
+.form-card-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  background: radial-gradient(ellipse at 30% 0%, var(--ai-aura-start) 0%, var(--ai-aura-end) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.form-card { position: relative; z-index: 1; }
+
+.form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.form-field { display:flex; flex-direction:column; gap:4px; }
+.form-label { font:400 12px/1.33 var(--font); color:var(--text-secondary); }
+.date-row { display:flex; align-items:center; gap:8px; }
+.date-sep { font:400 12px/1 var(--font); color:var(--text-secondary); white-space:nowrap; }
+
+.cds-select, .cds-input, .cds-textarea { background:var(--field-02); border:none; border-bottom:1px solid var(--border-strong-01); color:var(--text-primary); font:400 14px/1.43 var(--font); font-family:var(--font); padding:0 40px 0 16px; height:40px; width:100%; appearance:none; -webkit-appearance:none; outline:none; transition:border-color .15s; }
+/* hide native browser calendar/clear icons on date inputs */
+input[type="date"]::-webkit-calendar-picker-indicator { opacity:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
+input[type="date"]::-webkit-inner-spin-button { display:none; }
+input[type="date"] { cursor:pointer; }
+.cds-select:focus,.cds-input:focus,.cds-textarea:focus { border-bottom-color:var(--focus); outline:2px solid var(--focus); outline-offset:-2px; }
+.cds-textarea { height:80px; padding:10px 16px; resize:vertical; }
+.sel-wrap { position:relative; }
+.sel-wrap::after { content:''; position:absolute; right:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; pointer-events:none; background:var(--icon-secondary); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,22 6,12 7.4,10.6 16,19.2 24.6,10.6 26,12'/%3E%3C/svg%3E"); -webkit-mask-repeat:no-repeat; -webkit-mask-size:16px 16px; mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,22 6,12 7.4,10.6 16,19.2 24.6,10.6 26,12'/%3E%3C/svg%3E"); mask-repeat:no-repeat; mask-size:16px 16px; }
+
+/* supporting files section */
+.sup-section { border:1px solid var(--border-subtle-01); margin-bottom:20px; }
+.sup-section-hdr { padding:12px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.sup-section-hdr span { font:400 14px/1.43 var(--font); color:var(--text-primary); }
+.sup-section-hdr-right { display:flex; align-items:center; gap:8px; color:var(--text-secondary); font-size:12px; }
+.sup-textarea { background:var(--field-02); border:none; border-bottom:1px solid var(--border-strong-01); color:var(--text-primary); font:400 14px/1.43 var(--font); font-family:var(--font); padding:10px 16px; width:100%; height:100px; resize:vertical; outline:none; transition:border-color .15s; }
+.sup-textarea::placeholder { color:var(--text-placeholder); }
+.sup-textarea:focus { border-bottom-color:var(--focus); outline:2px solid var(--focus); outline-offset:-2px; }
+.sup-section-body { padding:0 16px 16px; display:none; }
+.sup-section.open .sup-section-body { display:block; }
+.sup-chevron { transition:transform .2s; }
+.sup-section.open .sup-chevron { transform:rotate(180deg); }
+.sup-helper { display:none; align-items:center; gap:6px; font:400 12px/1.4 var(--font); color:var(--support-success); margin-top:6px; margin-bottom:12px; }
+.sup-helper.visible { display:flex; }
+.sup-helper svg { flex-shrink:0; }
+.sup-btn-row { display:flex; gap:0; justify-content:flex-end; }
+.sup-btn { height:40px; padding:0 16px; font:400 14px/1 var(--font); font-family:var(--font); background:var(--layer-03); color:var(--text-primary); border:1px solid var(--border-strong-01); cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:background .15s; }
+.sup-btn:hover { background:var(--layer-hover-02); }
+.sup-btn:last-child { border-left:none; color:var(--text-disabled); cursor:default; }
+.sup-btn:last-child.active { color:var(--text-primary); cursor:pointer; }
+.sup-btn:last-child.active:hover { background:var(--layer-hover-02); }
+
+/* workflow automation tiles */
+.wa-label { font:400 12px/1.33 var(--font); color:var(--text-secondary); margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+.wa-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border-subtle-00); border:1px solid var(--border-subtle-00); margin-bottom:20px; }
+.wa-tile { background:var(--layer-01); padding:20px 16px 16px; cursor:pointer; position:relative; overflow:hidden; transition:background .15s; }
+.wa-tile::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--border-interactive); transform:scaleX(0); transform-origin:left; transition:transform .15s ease; pointer-events:none; }
+.wa-tile:hover { background:var(--layer-hover-01); }
+.wa-tile.sel { background:var(--layer-01); }
+.wa-tile.sel::after { transform:scaleX(1); }
+/* check icon — hidden until selected */
+.wa-check { position:absolute; top:12px; right:12px; width:16px; height:16px; color:var(--link-primary); display:none; }
+.wa-tile.sel .wa-check { display:block; }
+/* icon — secondary by default, blue when selected */
+.wa-ico { width:20px; height:20px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; flex-shrink:0; color:var(--icon-secondary); }
+.wa-tile.sel .wa-ico { color:var(--link-primary); }
+.wa-title { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:6px; }
+.wa-desc  { font:400 12px/1.5 var(--font); color:var(--text-secondary); }
+
+/* bottom CTA row */
+.gen-cta-row { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border-subtle-01); padding-top:16px; margin-top:4px; }
+.opening-prompt-btn { background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:6px; font:400 14px/1 var(--font); color:var(--text-primary); padding:0; }
+.opening-prompt-btn svg { color:var(--icon-secondary); }
+
+.notif { display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-left:3px solid; margin-top:16px; }
+.notif-warn { background:rgba(241,194,27,.08); border-left-color:var(--yellow-30); }
+.notif-icon { font-size:15px; flex-shrink:0; margin-top:1px; }
+.notif-warn .notif-icon { color:var(--yellow-30); }
+.notif-body { flex:1; }
+.notif-title { font:600 14px/1.29 var(--font); color:var(--text-primary); margin-bottom:2px; }
+.notif-msg   { font:400 12px/1.5 var(--font); color:var(--text-secondary); }
+.notif-act   { background:none; border:none; color:var(--yellow-30); font:400 12px/1 var(--font); cursor:pointer; white-space:nowrap; flex-shrink:0; }
+.notif-x     { color:var(--icon-secondary); cursor:pointer; font-size:12px; flex-shrink:0; }
+
+.cta-row { display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+
+.run-hist { background:var(--layer-01); border:1px solid var(--border-subtle-01); padding:24px; }
+.rh-hdr   { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.rh-hdr-lbl { font:600 11px/1 var(--font); text-transform:uppercase; letter-spacing:.32px; color:var(--text-secondary); }
+.empty-state { padding:32px; text-align:center; color:var(--text-secondary); font:400 14px/1.43 var(--font); }
+.empty-ico { font-size:28px; color:var(--text-helper); display:block; margin-bottom:10px; }
+
+.docs-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.docs-hdr span { font:600 14px/1.29 var(--font); color:var(--text-primary); }
+.docs-empty { background:var(--background); border:1px solid var(--border-subtle-01); }
+
+/* ══════════ YOUR DOCUMENTS & RUN HISTORY screens ══════════ */
+.lib-body { padding:24px; flex:1; overflow-y:auto; }
+.lib-desc { font:400 14px/1.6 var(--font); color:var(--text-secondary); margin-bottom:20px; }
+/* Insights & Discover */
+.ins-h { display:flex; align-items:center; gap:8px; font:600 16px/1.4 var(--font); color:var(--text-primary); margin-bottom:8px; }
+.ins-h svg { color:var(--icon-secondary); }
+.ins-sub { font:400 14px/1.43 var(--font); color:var(--text-secondary); margin-bottom:12px; }
+.ins-box { background:var(--layer-01); border:1px solid var(--border-subtle-01); padding:24px 16px; min-height:70px; font:400 14px/1.43 var(--font); color:var(--text-secondary); }
+.ins-box-center { text-align:center; padding:40px 16px; }
+.ins-box-center svg { margin-bottom:12px; }
+.ins-box-center p + p { margin-top:16px; }
+.ins-chip-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.ins-chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:14px; background:var(--layer-01); border:1px solid var(--border-strong-01); font:600 12px/1 var(--font); color:var(--text-primary); }
+.ins-chip-note { font:400 12px/1.33 var(--font); color:var(--text-secondary); }
+.disc-prompt-toggle { display:inline-flex; align-items:center; gap:12px; cursor:pointer; font:400 14px/1 var(--font); color:var(--text-primary); padding:4px 0; }
+.disc-prompt-toggle svg { transition:transform .15s; }
+.disc-prompt-toggle.open svg { transform:rotate(180deg); }
+.disc-prompt-panel { display:none; margin-top:8px; max-width:640px; }
+.disc-prompt-panel.open { display:block; }
+.disc-doc-row { display:flex; align-items:center; gap:12px; padding:8px 16px; font:400 14px/1.43 var(--font); color:var(--text-primary); cursor:pointer; }
+#disc-run-btn:disabled { color:var(--text-disabled); border-color:var(--border-subtle-01); cursor:default; }
+
+/* ── Color legend ── */
+.legend { background:var(--background); border-top:1px solid var(--border-subtle-00); padding:16px 24px; flex-shrink:0; }
+.legend h3 { font:600 11px/1 var(--font); text-transform:uppercase; letter-spacing:.32px; color:var(--text-secondary); margin-bottom:12px; }
+.legend-grid { display:flex; flex-wrap:wrap; gap:14px 20px; }
+.leg-item { display:flex; align-items:center; gap:6px; }
+.leg-sw { width:13px; height:13px; border-radius:2px; flex-shrink:0; }
+.leg-lbl { font:400 11px/1 var(--font); color:var(--text-secondary); }
+
+/* ── Footer ── */
+.made-with { text-align:center; font:400 12px/1.6 'IBM Plex Sans',sans-serif; color:var(--gray-50); padding:12px; border-top:1px solid var(--border-subtle-00); background:var(--background); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--layer-01); }
+::-webkit-scrollbar-thumb { background:var(--layer-03); border-radius:3px; }
+</style>
+</head>
+<body>
+
+
+
+<!-- SHELL -->
+<div class="shell">
+
+<!-- SIDE NAV -->
+<nav class="side-nav" id="side-nav">
+  <div class="snav-product">
+    <div class="snav-picon" style="background:var(--blue-60);">
+      <!-- Carbon: Document -->
+      <svg width="14" height="14" fill="#fff" viewBox="0 0 32 32"><path d="M25.7 9.3l-7-7A1 1 0 0018 2H8a2 2 0 00-2 2v24a2 2 0 002 2h16a2 2 0 002-2V10a1 1 0 00-.3-.7zM18 4.4l5.6 5.6H18zM24 28H8V4h8v6a2 2 0 002 2h6z"/></svg>
+    </div>
+    <div class="snav-ptext">
+      <div class="snav-pname">DocX AI</div>
+      <div class="snav-psub">Document Generator</div>
+    </div>
+    <button class="snav-toggle" onclick="toggleNav()" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <!-- Carbon: Menu -->
+      <svg id="snav-toggle-icon" width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M4 6h24v2H4zm0 9h24v2H4zm0 9h24v2H4z"/></svg>
+    </button>
+  </div>
+  <div class="snav-items">
+    <!-- Primary nav -->
+    <div class="snav-item active" id="snav-home" onclick="showScreen('home',null)">
+      <div class="snav-iicon">
+        <!-- assets/home.svg -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16.6123,2.2138a1.01,1.01,0,0,0-1.2427,0L1,13.4194l1.2427,1.5717L4,13.6209V26a2.0041,2.0041,0,0,0,2,2H26a2.0037,2.0037,0,0,0,2-2V13.63L29.7573,15,31,13.4282ZM18,26H14V18h4Zm2,0V18a2.0023,2.0023,0,0,0-2-2H14a2.002,2.002,0,0,0-2,2v8H6V12.0615l10-7.79,10,7.8005V26Z"/></svg>
+      </div>
+      <span class="snav-item-label">Home</span>
+    </div>
+    <div class="snav-item" id="snav-connect" onclick="showScreen('connect',null)">
+      <div class="snav-iicon">
+        <!-- Carbon: API (assets/api.svg) -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,22a3.86,3.86,0,0,0-2,.57l-3.09-3.1a6,6,0,0,0,0-6.94L24,9.43A3.86,3.86,0,0,0,26,10a4,4,0,1,0-4-4,3.86,3.86,0,0,0,.57,2l-3.1,3.09a6,6,0,0,0-6.94,0L9.43,8A3.86,3.86,0,0,0,10,6a4,4,0,1,0-4,4,3.86,3.86,0,0,0,2-.57l3.09,3.1a6,6,0,0,0,0,6.94L8,22.57A3.86,3.86,0,0,0,6,22a4,4,0,1,0,4,4,3.86,3.86,0,0,0-.57-2l3.1-3.09a6,6,0,0,0,6.94,0L22.57,24A3.86,3.86,0,0,0,22,26a4,4,0,1,0,4-4ZM26,4a2,2,0,1,1-2,2A2,2,0,0,1,26,4ZM4,6A2,2,0,1,1,6,8,2,2,0,0,1,4,6ZM6,28a2,2,0,1,1,2-2A2,2,0,0,1,6,28Zm10-8a4,4,0,1,1,4-4A4,4,0,0,1,16,20Zm10,8a2,2,0,1,1,2-2A2,2,0,0,1,26,28Z"/></svg>
+      </div>
+      <span class="snav-item-label">Sources</span>
+    </div>
+    <div class="snav-item" id="snav-build" onclick="showScreen('build',null)">
+      <div class="snav-iicon">
+        <!-- Carbon: FlowBranch (assets/flow--branch.svg) -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,28c-1.8604,0-3.4287-1.2764-3.873-3h-4.127c-2.7568,0-5-2.2432-5-5v-8c0-1.6543-1.3457-3-3-3h-.1265c-.4453,1.7231-2.0132,3-3.8735,3-2.2056,0-4-1.7944-4-4s1.7944-4,4-4c1.8604,0,3.4282,1.2769,3.8735,3h12.2534c.4443-1.7231,2.0127-3,3.873-3,2.2061,0,4,1.7944,4,4s-1.7939,4-4,4c-1.8604,0-3.4287-1.2769-3.873-3h-8.1294c.6289.8364,1.0024,1.8755,1.0024,3v8c0,1.6543,1.3457,3,3,3h4.127c.4443-1.7236,2.0127-3,3.873-3,2.2061,0,4,1.7939,4,4s-1.7939,4-4,4ZM26,22c-1.1025,0-2,.8975-2,2s.8975,2,2,2,2-.8975,2-2-.8975-2-2-2ZM26,6c-1.1025,0-2,.897-2,2s.8975,2,2,2,2-.897,2-2-.8975-2-2-2ZM6,6c-1.103,0-2,.897-2,2s.897,2,2,2,2-.897,2-2-.897-2-2-2Z"/></svg>
+      </div>
+      <span class="snav-item-label">Workflows</span>
+    </div>
+    <div class="snav-item" id="snav-generate" onclick="showScreen('generate',null)">
+      <div class="snav-iicon">
+        <!-- Carbon: Document (assets/document.svg) -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="16" width="12" height="2"/></svg>
+      </div>
+      <span class="snav-item-label">Documents</span>
+    </div>
+    <!-- Divider + Library section (Documents & Run History) -->
+    <div class="snav-divider"></div>
+    <div class="snav-section-label">Library</div>
+    <div class="snav-lib-tabs">
+      <div class="snav-item" id="snav-documents" onclick="showScreen('documents',null)">
+        <div class="snav-iicon">
+          <!-- Carbon: DocumentMultiple_01 (assets/document--multiple-01.svg) -->
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><rect x="2" y="6" width="2" height="20"/><rect x="6" y="4" width="2" height="24"/><rect x="14" y="22" width="12" height="2"/><rect x="14" y="16" width="12" height="2"/><path d="M29.7,9.3l-7-7C22.5,2.1,22.3,2,22,2H12c-1.1,0-2,0.9-2,2v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C30,9.7,29.9,9.5,29.7,9.3z M22,4.4l5.6,5.6H22V4.4z M28,28H12V4h8v6c0,1.1,0.9,2,2,2h6V28z"/></svg>
+        </div>
+        <span class="snav-item-label">All documents</span>
+      </div>
+      <div class="snav-item" id="snav-runhistory" onclick="showScreen('runhistory',null)">
+        <div class="snav-iicon">
+          <!-- Carbon: History (assets/history.svg) -->
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18.3115,29.8096l-.3281-1.9727c5.8037-.9648,10.0166-5.9434,10.0166-11.8369,0-6.6167-5.3828-12-12-12s-12,5.3833-12,12h-2c0-7.7197,6.2803-14,14-14s14,6.2803,14,14c0,6.876-4.916,12.6836-11.6885,13.8096ZM13.5537,29.7861c-1.6157-.2842-3.1558-.8467-4.5767-1.6719l1.0039-1.7305c1.2178.707,2.5361,1.1895,3.9194,1.4336l-.3467,1.9688ZM5.293,25.0205c-1.0537-1.25-1.873-2.6582-2.4351-4.1846l1.877-.6914c.4814,1.3086,1.1836,2.5156,2.0874,3.5869l-1.5293,1.2891ZM20.5586,21.9727l-5.5586-5.5586V7h2v8.5859l4.9727,4.9727-1.4141,1.4141Z"/></svg>
+        </div>
+        <span class="snav-item-label">Run history</span>
+      </div>
+    </div>
+    <!-- Divider + Intelligence section (Insights & Discover) -->
+    <div class="snav-divider"></div>
+    <div class="snav-section-label">Intelligence</div>
+    <div class="snav-lib-tabs">
+      <div class="snav-item" id="snav-insights" onclick="showScreen('insights',null)">
+        <div class="snav-iicon">
+          <!-- assets/ibm--aiops-insights.svg -->
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><polygon points="5.5 23 2 30 9 30 5.5 23"/><path d="m26,15v2c1.1025,0,2,.8975,2,2v5c0,1.1025-.8975,2-2,2H10v2h16c2.2061,0,4-1.7939,4-4v-5c0-2.2056-1.7939-4-4-4Z"/><path d="m14,24c-.4463,0-.8389-.2959-.9614-.7251l-1.793-6.2749h-3.2456v-2h4c.4463,0,.8389.2959.9614.7251l1.0386,3.6348,3.0386-10.6348c.1226-.4292.5151-.7251.9614-.7251s.8389.2959.9614.7251l1.793,6.2749h3.2456v2h-4c-.4463,0-.8389-.2959-.9614-.7251l-1.0386-3.6348-3.0386,10.6348c-.1226.4292-.5151.7251-.9614.7251Z"/><path d="m4,13v-5c0-1.103.897-2,2-2h16v-2H6c-2.2056,0-4,1.7944-4,4v5c0,2.2056,1.7944,4,4,4v-2c-1.103,0-2-.897-2-2Z"/><circle cx="27" cy="5" r="3"/></svg>
+        </div>
+        <span class="snav-item-label">Insights</span>
+      </div>
+      <div class="snav-item" id="snav-discover" onclick="showScreen('discover',null)">
+        <div class="snav-iicon">
+          <!-- assets/ibm-watson--discovery.svg -->
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><rect x="6" y="17" width="8" height="2"/><circle cx="3" cy="18" r="1"/><circle cx="13" cy="14" r="1"/><rect x="2" y="13" width="8" height="2"/><rect x="6" y="9" width="8" height="2"/><circle cx="3" cy="10" r="1"/><path d="M30,28.6l-7.4-7.4c1.5-2,2.4-4.5,2.4-7.2c0-6.6-5.4-12-12-12C9.7,2,6.6,3.3,4.3,5.8l1.5,1.4C7.6,5.1,10.2,4,13,4c5.5,0,10,4.5,10,10s-4.5,10-10,10c-3,0-5.8-1.3-7.7-3.6l-1.5,1.3C6,24.4,9.4,26,13,26c3.2,0,6.1-1.3,8.3-3.3l7.3,7.3L30,28.6z"/></svg>
+        </div>
+        <span class="snav-item-label">Discover</span>
+      </div>
+    </div>
+  </div>
+  <div class="snav-resizer" id="snav-resizer" title="Drag to resize"></div>
+</nav>
+
+<!-- MAIN CONTENT AREA -->
+<div class="main">
+
+<!-- ══════════════════════════════
+     SCREEN 1: HOME
+══════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  
+
+  <!-- ══ SINGLE HOME VIEW ══ -->
+  <div style="display:flex;flex-direction:column;flex:1;overflow-y:auto;">
+
+    <!-- Hero headline banner -->
+    <div class="home-hero-banner">
+      <h1>Welcome!<br><span style="font-size:0.6em;font-weight:300;">Turn your projects into structured documents with DocX AI</span></h1>
+    </div>
+
+    <!-- Quick start section -->
+    <div style="margin:0 24px 24px;">
+      <div class="qs-section-label">Quick start</div>
+      <div class="qs-tiles">
+
+        <!-- Tile 1: Add sources -->
+        <div class="qs-tile" id="gs-step-1" onclick="showScreen('connect',null)">
+          <div class="qs-tile-icon">
+            <!-- Carbon: API -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M26,22a3.86,3.86,0,0,0-2,.57l-3.09-3.1a6,6,0,0,0,0-6.94L24,9.43A3.86,3.86,0,0,0,26,10a4,4,0,1,0-4-4,3.86,3.86,0,0,0,.57,2l-3.1,3.09a6,6,0,0,0-6.94,0L9.43,8A3.86,3.86,0,0,0,10,6a4,4,0,1,0-4,4,3.86,3.86,0,0,0,2-.57l3.09,3.1a6,6,0,0,0,0,6.94L8,22.57A3.86,3.86,0,0,0,6,22a4,4,0,1,0,4,4,3.86,3.86,0,0,0-.57-2l3.1-3.09a6,6,0,0,0,6.94,0L22.57,24A3.86,3.86,0,0,0,22,26a4,4,0,1,0,4-4ZM26,4a2,2,0,1,1-2,2A2,2,0,0,1,26,4ZM4,6A2,2,0,1,1,6,8,2,2,0,0,1,4,6ZM6,28a2,2,0,1,1,2-2A2,2,0,0,1,6,28Zm10-8a4,4,0,1,1,4-4A4,4,0,0,1,16,20Zm10,8a2,2,0,1,1,2-2A2,2,0,0,1,26,28Z"/></svg>
+          </div>
+          <div class="qs-tile-title">Add sources</div>
+          <div class="qs-tile-type">Step 1</div>
+          <div class="qs-tile-desc">Connect tools to provide project context for your document</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;">
+            <span class="src-tag">GitHub</span>
+            <span class="src-tag">Figma</span>
+            <span class="src-tag">Jira</span>
+            <span class="src-tag">Aha!</span>
+            <span class="src-tag">Local files</span>
+          </div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('connect',null)" aria-label="Add sources">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+        <!-- Tile 2: Create workflow -->
+        <div class="qs-tile" id="gs-step-2" onclick="showScreen('build',null)">
+          <div class="qs-tile-icon">
+            <!-- Carbon: FlowBranch -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M26,28c-1.8604,0-3.4287-1.2764-3.873-3h-4.127c-2.7568,0-5-2.2432-5-5v-8c0-1.6543-1.3457-3-3-3h-.1265c-.4453,1.7231-2.0132,3-3.8735,3-2.2056,0-4-1.7944-4-4s1.7944-4,4-4c1.8604,0,3.4282,1.2769,3.8735,3h12.2534c.4443-1.7231,2.0127-3,3.873-3,2.2061,0,4,1.7944,4,4s-1.7939,4-4,4c-1.8604,0-3.4287-1.2769-3.873-3h-8.1294c.6289.8364,1.0024,1.8755,1.0024,3v8c0,1.6543,1.3457,3,3,3h4.127c.4443-1.7236,2.0127-3,3.873-3,2.2061,0,4,1.7939,4,4s-1.7939,4-4,4ZM26,22c-1.1025,0-2,.8975-2,2s.8975,2,2,2,2-.8975,2-2-.8975-2-2-2ZM26,6c-1.1025,0-2,.897-2,2s.8975,2,2,2,2-.897,2-2-.8975-2-2-2ZM6,6c-1.103,0-2,.897-2,2s.897,2,2,2,2-.897,2-2-.897-2-2-2Z"/></svg>
+          </div>
+          <div class="qs-tile-title">Create workflow</div>
+          <div class="qs-tile-type">Step 2</div>
+          <div class="qs-tile-desc">Tailor how DocX AI structures and creates your documents</div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('build',null)" aria-label="Create workflow">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+        <!-- Tile 3: Generate document -->
+        <div class="qs-tile" id="gs-step-3" onclick="showScreen('generate',null)">
+          <div class="qs-tile-icon">
+            <!-- Carbon: Document -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="16" width="12" height="2"/></svg>
+          </div>
+          <div class="qs-tile-title">Generate document</div>
+          <div class="qs-tile-type">Step 3</div>
+          <div class="qs-tile-desc">Review, edit, or download your generated documents</div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('generate',null)" aria-label="Generate document">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+      </div>
+      <!-- In progress sub-section -->
+      <div class="inprogress-section" style="padding:24px 0 8px;">
+        <div class="inprogress-label">
+          <span class="ip-dot"></span>
+          In progress
+        </div>
+        <div class="inprogress-tile">
+          <div class="ip-file-icon">
+            <!-- Carbon: Document -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M25.7 9.3l-7-7A1 1 0 0018 2H8a2 2 0 00-2 2v24a2 2 0 002 2h16a2 2 0 002-2V10a1 1 0 00-.3-.7zM18 4.4l5.6 5.6H18zM24 28H8V4h8v6a2 2 0 002 2h6z"/></svg>
+          </div>
+          <div class="ip-meta">
+            <div class="ip-filename">Tax Credit Report — Q1 2026.docx</div>
+            <div class="ip-subtitle">Last edited just now &nbsp;·&nbsp; Unsaved draft</div>
+          </div>
+          <div class="ip-actions">
+            <button class="btn btn-primary btn-sm" onclick="showScreen('generate',null)">Resume</button>
+            <button class="ip-delete-btn" title="Discard draft">
+              <!-- Carbon: TrashCan -->
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage and explore section -->
+    <div style="margin:0 24px 32px;">
+      <div class="qs-section-label" style="color:var(--text-secondary);">Manage and explore</div>
+      <div class="me-tiles">
+
+        <!-- Sources -->
+        <div class="me-tile" onclick="showScreen('connect',null)">
+          <div class="me-tile-top">
+            <span class="me-tile-label">Sources</span>
+            <span class="me-tile-icon">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,22a3.86,3.86,0,0,0-2,.57l-3.09-3.1a6,6,0,0,0,0-6.94L24,9.43A3.86,3.86,0,0,0,26,10a4,4,0,1,0-4-4,3.86,3.86,0,0,0,.57,2l-3.1,3.09a6,6,0,0,0-6.94,0L9.43,8A3.86,3.86,0,0,0,10,6a4,4,0,1,0-4,4,3.86,3.86,0,0,0,2-.57l3.09,3.1a6,6,0,0,0,0,6.94L8,22.57A3.86,3.86,0,0,0,6,22a4,4,0,1,0,4,4,3.86,3.86,0,0,0-.57-2l3.1-3.09a6,6,0,0,0,6.94,0L22.57,24A3.86,3.86,0,0,0,22,26a4,4,0,1,0,4-4ZM26,4a2,2,0,1,1-2,2A2,2,0,0,1,26,4ZM4,6A2,2,0,1,1,6,8,2,2,0,0,1,4,6ZM6,28a2,2,0,1,1,2-2A2,2,0,0,1,6,28Zm10-8a4,4,0,1,1,4-4A4,4,0,0,1,16,20Zm10,8a2,2,0,1,1,2-2A2,2,0,0,1,26,28Z"/></svg>
+            </span>
+          </div>
+          <div class="me-tile-num">0</div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('connect',null)" aria-label="Go to Sources">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+        <!-- Workflows -->
+        <div class="me-tile" onclick="showScreen('build',null)">
+          <div class="me-tile-top">
+            <span class="me-tile-label">Workflows</span>
+            <span class="me-tile-icon">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,28c-1.8604,0-3.4287-1.2764-3.873-3h-4.127c-2.7568,0-5-2.2432-5-5v-8c0-1.6543-1.3457-3-3-3h-.1265c-.4453,1.7231-2.0132,3-3.8735,3-2.2056,0-4-1.7944-4-4s1.7944-4,4-4c1.8604,0,3.4282,1.2769,3.8735,3h12.2534c.4443-1.7231,2.0127-3,3.873-3,2.2061,0,4,1.7944,4,4s-1.7939,4-4,4c-1.8604,0-3.4287-1.2769-3.873-3h-8.1294c.6289.8364,1.0024,1.8755,1.0024,3v8c0,1.6543,1.3457,3,3,3h4.127c.4443-1.7236,2.0127-3,3.873-3,2.2061,0,4,1.7939,4,4s-1.7939,4-4,4ZM26,22c-1.1025,0-2,.8975-2,2s.8975,2,2,2,2-.8975,2-2-.8975-2-2-2ZM26,6c-1.1025,0-2,.897-2,2s.8975,2,2,2,2-.897,2-2-.8975-2-2-2ZM6,6c-1.103,0-2,.897-2,2s.897,2,2,2,2-.897,2-2-.897-2-2-2Z"/></svg>
+            </span>
+          </div>
+          <div class="me-tile-num">1</div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('build',null)" aria-label="Go to Workflows">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+        <!-- Sections -->
+        <div class="me-tile" onclick="showScreen('build','sections')">
+          <div class="me-tile-top">
+            <span class="me-tile-label">Sections</span>
+            <span class="me-tile-icon">
+              <!-- assets/data--categorical -->
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="m29,30h-10c-.5522,0-1-.4478-1-1v-10c0-.5522.4478-1,1-1h10c.5522,0,1,.4478,1,1v10c0,.5522-.4478,1-1,1Zm-9-2h8v-8h-8v8Z"/><path d="m8,30c-3.3083,0-6-2.6917-6-6s2.6917-6,6-6,6,2.6917,6,6-2.6917,6-6,6Zm0-10c-2.2056,0-4,1.7944-4,4s1.7944,4,4,4,4-1.7944,4-4-1.7944-4-4-4Z"/><path d="m22,14h-12c-.3604,0-.6926-.1938-.8701-.5073s-.1729-.6982.0127-1.0072L15.1446,2.4822c.1937-.3229.5246-.4822.8554-.4822s.6617.1593.8554.4822l6.002,10.0033c.1855.309.1902.6937.0127,1.0072s-.5098.5073-.8701.5073Zm-10.2339-2h8.4678l-4.2339-7.0564-4.2339,7.0564Z"/></svg>
+            </span>
+          </div>
+          <div class="me-tile-num">0</div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('build','sections')" aria-label="Go to Sections">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+        <!-- Generated documents -->
+        <div class="me-tile" onclick="showScreen('documents',null)">
+          <div class="me-tile-top">
+            <span class="me-tile-label">Generated documents</span>
+            <span class="me-tile-icon">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><rect x="2" y="6" width="2" height="20"/><rect x="6" y="4" width="2" height="24"/><rect x="14" y="22" width="12" height="2"/><rect x="14" y="16" width="12" height="2"/><path d="M29.7,9.3l-7-7C22.5,2.1,22.3,2,22,2H12c-1.1,0-2,0.9-2,2v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C30,9.7,29.9,9.5,29.7,9.3z M22,4.4l5.6,5.6H22V4.4z M28,28H12V4h8v6c0,1.1,0.9,2,2,2h6V28z"/></svg>
+            </span>
+          </div>
+          <div class="me-tile-num">0</div>
+          <button class="qs-tile-link" onclick="event.stopPropagation();showScreen('documents',null)" aria-label="Go to Generated documents">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Learn and connect section -->
+    <div class="lc-section">
+      <div class="qs-section-label" style="color:var(--text-secondary);">Learn and connect</div>
+      <div class="lc-tiles">
+
+        <!-- Documentation -->
+        <div class="lc-tile" onclick="window.open('#','_blank')">
+          <div class="lc-tile-ext" aria-hidden="true">
+            <!-- Carbon: Launch -->
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26 28H6a2 2 0 01-2-2V6a2 2 0 012-2h10v2H6v20h20V18h2v8a2 2 0 01-2 2z"/><path d="M21 2v2h5.59L18 12.59 19.41 14 28 5.41V11h2V2h-9z"/></svg>
+          </div>
+          <div class="lc-tile-title">Documentation</div>
+          <div class="lc-tile-desc">Browse guides, API references, and how-to articles to get the most out of DocX AI.</div>
+          <div class="lc-tile-footer">
+            <span class="lc-tile-badge">Docs</span>
+            <div class="lc-tile-meta">
+              <!-- Carbon: Book -->
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M28 4H10a2 2 0 00-2 2v20H4v2h24a2 2 0 002-2V6a2 2 0 00-2-2zm0 22H10V6h18z"/><path d="M12 10h12v2H12zm0 5h12v2H12zm0 5h8v2h-8z"/></svg>
+              5 min read
+            </div>
+          </div>
+        </div>
+
+        <!-- Product page (coming soon) -->
+        <div class="lc-tile coming-soon">
+          <div class="lc-tile-title">Product page</div>
+          <div class="lc-tile-desc">Learn about DocX AI's capabilities, pricing, and how it fits into your team's workflow.</div>
+          <div class="lc-tile-footer">
+            <span class="lc-tile-badge">Marketing</span>
+            <span class="lc-tile-coming">Coming soon</span>
+          </div>
+        </div>
+
+        <!-- Demo videos (coming soon) -->
+        <div class="lc-tile coming-soon">
+          <div class="lc-tile-title">Demo videos</div>
+          <div class="lc-tile-desc">Watch short walkthroughs of key features — from connecting sources to generating your first document.</div>
+          <div class="lc-tile-footer">
+            <span class="lc-tile-badge">Videos</span>
+            <span class="lc-tile-coming">Coming soon</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /single home view -->
+
+</div><!-- /screen-home -->
+
+<!-- ══════════════════════════════
+     SCREEN 2: CONNECT
+══════════════════════════════ -->
+<div class="screen" id="screen-connect">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>Project sources</h1>
+        <p>Add project sources to provide context required to create your document</p>
+      </div>
+    </div>
+    <div class="page-hdr-actions">
+      <button class="btn btn-primary" style="gap:8px;" onclick="showScreen('generate',null)">Generate document <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l14-14z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="connect-body">
+    <div class="src-cards">
+      <div class="src-col">
+      <!-- ── GitHub ── -->
+      <div class="src-card-wrap" id="src-card-github-wrap">
+        <div class="src-card" onclick="toggleSrcPanel('github')">
+          <div class="src-logo" style="background:#24292e;">
+            <svg width="18" height="18" fill="#f4f4f4" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          </div>
+          <div class="src-name">GitHub</div>
+          <div class="src-desc">Add repositories to provide code and commit history as context for your documents.</div>
+          <div class="src-tags">
+            <span class="src-tag">Repositories</span>
+            <span class="src-tag">Enterprise</span>
+            <span class="src-tag">Public</span>
+          </div>
+        </div>
+        <!-- Expand panel -->
+        <div class="src-panel" id="src-panel-github">
+          <div class="gh-switcher" role="tablist">
+            <button class="gh-sw-btn active" id="gh-sw-enterprise" role="tab" onclick="ghSwitchTab('enterprise')">Enterprise</button>
+            <button class="gh-sw-btn" id="gh-sw-public" role="tab" onclick="ghSwitchTab('public')">Public</button>
+          </div>
+          <div id="gh-fields-enterprise">
+            <div class="gh-field" style="margin-bottom:14px;">
+              <label class="gh-label">API / PAT token</label>
+              <div class="gh-input-row">
+                <input class="gh-input" id="gh-token-enterprise" type="password" placeholder="Enterprise GitHub token" oninput="ghCheckReady('enterprise')" onkeydown="ghTokenEnter(event,'enterprise')"/>
+                <button class="gh-input-icon" title="Show/hide token" onclick="ghTogglePassword('gh-token-enterprise',this)">
+                  <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M30.94,15.66A16.69,16.69,0,0,0,16,5,16.69,16.69,0,0,0,1.06,15.66a1,1,0,0,0,0,.68A16.69,16.69,0,0,0,16,27,16.69,16.69,0,0,0,30.94,16.34,1,1,0,0,0,30.94,15.66ZM16,25c-5.3,0-10.9-3.93-12.93-9C5.1,10.93,10.7,7,16,7s10.9,3.93,12.93,9C26.9,21.07,21.3,25,16,25Z"/><path d="M16,10a6,6,0,1,0,6,6A6,6,0,0,0,16,10Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,16,20Z"/></svg>
+                </button>
+                <a class="gh-link" href="https://github.ibm.com/settings/tokens" target="_blank">Get token ↗</a>
+              </div>
+              <div class="gh-token-notice" id="gh-token-notice-enterprise">
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" style="color:var(--support-success)"><path d="M14 21.414L8.586 16 10 14.586l4 4 8-8L23.414 12z"/><path d="M16 2a14 14 0 100 28A14 14 0 0016 2zm0 26a12 12 0 110-24 12 12 0 010 24z"/></svg>
+                Token connected
+              </div>
+            </div>
+            <div class="gh-field">
+              <label class="gh-label">Repository URL</label>
+              <div class="gh-input-row">
+                <input class="gh-input" id="gh-repo-enterprise" type="text" placeholder="https://github.ibm.com/org/repo" style="border-right:none;" oninput="ghCheckReady('enterprise')"/>
+                <button class="gh-add-btn" title="Add repository" onclick="ghAddRepo('enterprise')">+</button>
+              </div>
+              <div class="gh-repo-list" id="gh-repos-enterprise"></div>
+            </div>
+          </div>
+          <div id="gh-fields-public" style="display:none;">
+            <div class="gh-field" style="margin-bottom:14px;">
+              <label class="gh-label">API / PAT token</label>
+              <div class="gh-input-row">
+                <input class="gh-input" id="gh-token-public" type="password" placeholder="github.com personal access token" oninput="ghCheckReady('public')" onkeydown="ghTokenEnter(event,'public')"/>
+                <button class="gh-input-icon" title="Show/hide token" onclick="ghTogglePassword('gh-token-public',this)">
+                  <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M30.94,15.66A16.69,16.69,0,0,0,16,5,16.69,16.69,0,0,0,1.06,15.66a1,1,0,0,0,0,.68A16.69,16.69,0,0,0,16,27,16.69,16.69,0,0,0,30.94,16.34,1,1,0,0,0,30.94,15.66ZM16,25c-5.3,0-10.9-3.93-12.93-9C5.1,10.93,10.7,7,16,7s10.9,3.93,12.93,9C26.9,21.07,21.3,25,16,25Z"/><path d="M16,10a6,6,0,1,0,6,6A6,6,0,0,0,16,10Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,16,20Z"/></svg>
+                </button>
+                <a class="gh-link" href="https://github.com/settings/tokens" target="_blank">Get token ↗</a>
+              </div>
+              <div class="gh-token-notice" id="gh-token-notice-public">
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" style="color:var(--support-success)"><path d="M14 21.414L8.586 16 10 14.586l4 4 8-8L23.414 12z"/><path d="M16 2a14 14 0 100 28A14 14 0 0016 2zm0 26a12 12 0 110-24 12 12 0 010 24z"/></svg>
+                Token connected
+              </div>
+            </div>
+            <div class="gh-field">
+              <label class="gh-label">Repository URL</label>
+              <div class="gh-input-row">
+                <input class="gh-input" id="gh-repo-public" type="text" placeholder="https://github.com/org/repo" style="border-right:none;" oninput="ghCheckReady('public')"/>
+                <button class="gh-add-btn" title="Add repository" onclick="ghAddRepo('public')">+</button>
+              </div>
+              <div class="gh-repo-list" id="gh-repos-public"></div>
+            </div>
+          </div>
+          <button class="gh-connect-btn" id="gh-connect-btn" onclick="ghDoConnect()">Add source</button>
+        </div>
+        <div class="src-card-footer">
+          <button class="src-action" id="github-connect-btn" onclick="toggleSrcPanel('github')">Add source</button>
+          <button class="src-chev" onclick="toggleSrcPanel('github')" aria-label="Toggle GitHub panel">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Figma ── -->
+      <div class="src-card-wrap" id="src-card-figma-wrap">
+        <div class="src-card" onclick="toggleSrcPanel('figma')">
+          <div class="src-logo" style="background:#ff7262;">
+            <svg width="14" height="18" fill="#fff" viewBox="0 0 14 16"><ellipse cx="5" cy="2.5" rx="2.5" ry="2.5"/><ellipse cx="8.5" cy="2.5" rx="2.5" ry="2.5"/><ellipse cx="5" cy="8" rx="2.5" ry="2.5"/><ellipse cx="5" cy="13.5" rx="2.5" ry="2.5"/><circle cx="8.5" cy="8" r="2.5" fill="#1abcfe"/></svg>
+          </div>
+          <div class="src-name">Figma</div>
+          <div class="src-desc">Pull design files, frames, and components from one or more Figma files. Saving configures Bob's Figma MCP connection.</div>
+          <div class="src-tags">
+            <span class="src-tag">Design files</span>
+            <span class="src-tag">Frames</span>
+            <span class="src-tag">Components</span>
+          </div>
+        </div>
+        <div class="src-panel" id="src-panel-figma">
+          <div class="gh-field">
+            <label class="gh-label">Figma access token</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="password" placeholder="Personal access token" style="border-right:none;"/>
+              <a class="gh-link" href="https://www.figma.com/developers/api#access-tokens" target="_blank">Get token ↗</a>
+            </div>
+          </div>
+          <div class="gh-field">
+            <label class="gh-label">File URL</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="text" placeholder="https://www.figma.com/file/…" style="border-right:none;"/>
+              <button class="gh-add-btn">+</button>
+            </div>
+          </div>
+          <button class="gh-connect-btn">Add source</button>
+        </div>
+        <div class="src-card-footer">
+          <button class="src-action" onclick="toggleSrcPanel('figma')">Add source</button>
+          <button class="src-chev" onclick="toggleSrcPanel('figma')" aria-label="Toggle Figma panel">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+          </button>
+        </div>
+      </div>
+      </div>
+      <div class="src-col">
+      <!-- ── Jira ── -->
+      <div class="src-card-wrap" id="src-card-jira-wrap">
+        <div class="src-card" onclick="toggleSrcPanel('jira')">
+          <div class="src-logo" style="background:#0052cc;">
+            <svg width="18" height="18" fill="none" viewBox="0 0 16 16"><path d="M8 1.5L2 7.5l2 2 4-4 4 4 2-2L8 1.5zM4 9.5l4 4 4-4-2-2-2 2-2-2-2 2z" fill="#fff"/></svg>
+          </div>
+          <div class="src-name">Jira</div>
+          <div class="src-desc">Pull issues and worklogs from one or more Jira projects. Saving configures Bob's Atlassian MCP connection.</div>
+          <div class="src-tags">
+            <span class="src-tag">Issues</span>
+            <span class="src-tag">Worklogs</span>
+            <span class="src-tag">Atlassian</span>
+          </div>
+        </div>
+        <div class="src-panel" id="src-panel-jira">
+          <div class="gh-field">
+            <label class="gh-label">Jira base URL</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="text" placeholder="https://your-org.atlassian.net" style="border-right:none;"/>
+            </div>
+          </div>
+          <div class="gh-field">
+            <label class="gh-label">API token</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="password" placeholder="Atlassian API token"/>
+            </div>
+          </div>
+          <button class="gh-connect-btn">Add source</button>
+        </div>
+        <div class="src-card-footer">
+          <button class="src-action" onclick="toggleSrcPanel('jira')">Add source</button>
+          <button class="src-chev" onclick="toggleSrcPanel('jira')" aria-label="Toggle Jira panel">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Local files ── -->
+      <div class="src-card-wrap" id="src-card-local-wrap">
+        <div class="src-card" onclick="toggleSrcPanel('local')">
+          <div class="src-logo" style="background:var(--layer-03);">
+            <svg width="18" height="18" fill="var(--icon-secondary)" viewBox="0 0 32 32"><path d="M28 10H16l-2-4H4a2 2 0 00-2 2v18a2 2 0 002 2h24a2 2 0 002-2V12a2 2 0 00-2-2zm0 16H4V8h9.17l2 4H28z"/></svg>
+          </div>
+          <div class="src-name">Local files</div>
+          <div class="src-desc">Add local files or folders as evidence sources for your document workflow.</div>
+          <div class="src-tags">
+            <span class="src-tag">PDF</span>
+            <span class="src-tag">Markdown</span>
+            <span class="src-tag">Folders</span>
+          </div>
+        </div>
+        <div class="src-panel" id="src-panel-local">
+          <div class="gh-field">
+            <label class="gh-label">File or folder path</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="text" placeholder="/path/to/your/files" style="border-right:none;"/>
+              <button class="gh-add-btn">+</button>
+            </div>
+          </div>
+          <button class="gh-connect-btn">Add source</button>
+        </div>
+        <div class="src-card-footer">
+          <button class="src-action" onclick="toggleSrcPanel('local')">Add source</button>
+          <button class="src-chev" onclick="toggleSrcPanel('local')" aria-label="Toggle Local files panel">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+          </button>
+        </div>
+      </div>
+      </div>
+      <div class="src-col">
+      <!-- ── Aha! ── -->
+      <div class="src-card-wrap" id="src-card-aha-wrap">
+        <div class="src-card" onclick="toggleSrcPanel('aha')">
+          <div class="src-logo" style="background:#e03d48; font:700 13px/1 var(--font); color:#fff; justify-content:center;">a!</div>
+          <div class="src-name">Aha!</div>
+          <div class="src-desc">Pull features, ideas, and releases from one or more Aha! workspaces.</div>
+          <div class="src-tags">
+            <span class="src-tag">Features</span>
+            <span class="src-tag">Releases</span>
+            <span class="src-tag">Ideas</span>
+          </div>
+        </div>
+        <div class="src-panel" id="src-panel-aha">
+          <div class="gh-field">
+            <label class="gh-label">Aha! subdomain</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="text" placeholder="your-company.aha.io" style="border-right:none;"/>
+            </div>
+          </div>
+          <div class="gh-field">
+            <label class="gh-label">API key</label>
+            <div class="gh-input-row">
+              <input class="gh-input" type="password" placeholder="Aha! API key"/>
+            </div>
+          </div>
+          <button class="gh-connect-btn">Add source</button>
+        </div>
+        <div class="src-card-footer">
+          <button class="src-action" onclick="toggleSrcPanel('aha')">Add source</button>
+          <button class="src-chev" onclick="toggleSrcPanel('aha')" aria-label="Toggle Aha! panel">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+          </button>
+        </div>
+      </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /screen-connect -->
+
+<!-- ══════════════════════════════
+     SCREEN 3: workflows
+══════════════════════════════ -->
+<div class="screen" id="screen-build">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>Workflow manager</h1>
+        <p>Create and manage workflows and sections to customize how documents are generated</p>
+      </div>
+    </div>
+    <div class="page-hdr-actions">
+      <button class="btn btn-primary" style="gap:8px;" onclick="showScreen('generate',null)">Generate document <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l14-14z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="cds-tabs">
+    <button class="cds-tab active" onclick="switchTab(this,'workflows-tab')">
+      <!-- Carbon: flow--branch -->
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,28c-1.8604,0-3.4287-1.2764-3.873-3h-4.127c-2.7568,0-5-2.2432-5-5v-8c0-1.6543-1.3457-3-3-3h-.1265c-.4453,1.7231-2.0132,3-3.8735,3-2.2056,0-4-1.7944-4-4s1.7944-4,4-4c1.8604,0,3.4282,1.2769,3.8735,3h12.2534c.4443-1.7231,2.0127-3,3.873-3,2.2061,0,4,1.7944,4,4s-1.7939,4-4,4c-1.8604,0-3.4287-1.2769-3.873-3h-8.1294c.6289.8364,1.0024,1.8755,1.0024,3v8c0,1.6543,1.3457,3,3,3h4.127c.4443-1.7236,2.0127-3,3.873-3,2.2061,0,4,1.7939,4,4s-1.7939,4-4,4ZM26,22c-1.1025,0-2,.8975-2,2s.8975,2,2,2,2-.8975,2-2-.8975-2-2-2ZM26,6c-1.1025,0-2,.897-2,2s.8975,2,2,2,2-.897,2-2-.8975-2-2-2ZM6,6c-1.103,0-2,.897-2,2s.897,2,2,2,2-.897,2-2-.897-2-2-2Z"/></svg>
+      Workflows
+    </button>
+    <button class="cds-tab" onclick="switchTab(this,'sections-tab')">
+      <!-- Carbon: data--categorical -->
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="m29,30h-10c-.5522,0-1-.4478-1-1v-10c0-.5522.4478-1,1-1h10c.5522,0,1,.4478,1,1v10c0,.5522-.4478,1-1,1Zm-9-2h8v-8h-8v8Z"/><path d="m8,30c-3.3083,0-6-2.6917-6-6s2.6917-6,6-6,6,2.6917,6,6-2.6917,6-6,6Zm0-10c-2.2056,0-4,1.7944-4,4s1.7944,4,4,4,4-1.7944,4-4-1.7944-4-4-4Z"/><path d="m22,14h-12c-.3604,0-.6926-.1938-.8701-.5073s-.1729-.6982.0127-1.0072L15.1446,2.4822c.1937-.3229.5246-.4822.8554-.4822s.6617.1593.8554.4822l6.002,10.0033c.1855.309.1902.6937.0127,1.0072s-.5098.5073-.8701.5073Zm-10.2339-2h8.4678l-4.2339-7.0564-4.2339,7.0564Z"/></svg>
+      Sections
+    </button>
+  </div>
+
+  <div class="build-body" id="workflows-tab">
+    <p class="build-intro" style="margin-top:20px;">Workflows define how DocX AI structures and generates your documents. Each workflow is a sequence of content sections — each section has its own instructions, sources, and AI guide.</p>
+    <div class="cc-grid" style="grid-template-columns:repeat(2,1fr);">
+      <div class="cc-tile" style="cursor:pointer;" onclick="tsOpen()">
+        <div class="cc-ico">
+          <!-- Carbon: flow--branch -->
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 32 32"><path d="M26,28c-1.8604,0-3.4287-1.2764-3.873-3h-4.127c-2.7568,0-5-2.2432-5-5v-8c0-1.6543-1.3457-3-3-3h-.1265c-.4453,1.7231-2.0132,3-3.8735,3-2.2056,0-4-1.7944-4-4s1.7944-4,4-4c1.8604,0,3.4282,1.2769,3.8735,3h12.2534c.4443-1.7231,2.0127-3,3.873-3,2.2061,0,4,1.7944,4,4s-1.7939,4-4,4c-1.8604,0-3.4287-1.2769-3.873-3h-8.1294c.6289.8364,1.0024,1.8755,1.0024,3v8c0,1.6543,1.3457,3,3,3h4.127c.4443-1.7236,2.0127-3,3.873-3,2.2061,0,4,1.7939,4,4s-1.7939,4-4,4ZM26,22c-1.1025,0-2,.8975-2,2s.8975,2,2,2,2-.8975,2-2-.8975-2-2-2ZM26,6c-1.1025,0-2,.897-2,2s.8975,2,2,2,2-.897,2-2-.8975-2-2-2ZM6,6c-1.103,0-2,.897-2,2s.897,2,2,2,2-.897,2-2-.897-2-2-2Z"/></svg>
+        </div>
+        <div class="cc-title">Create workflow</div>
+        <div class="cc-desc">Name your workflow set a persona and guide, then choose sections or template to create your workflow.</div>
+        <!-- Carbon: ArrowRight -->
+        <span class="cc-arr"><svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg></span>
+      </div>
+      <div class="cc-tile">
+        <div class="cc-ico">
+          <!-- Carbon: folder -->
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 32 32"><path d="M11.17,6l3.42,3.41.58.59H28V26H4V6h7.17m0-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2H16L12.59,4.59A2,2,0,0,0,11.17,4Z"/></svg>
+        </div>
+        <div class="cc-title">Import workflows</div>
+        <div class="cc-desc">Import existing workflows or sections from your local files</div>
+        <!-- Carbon: ArrowRight -->
+        <span class="cc-arr"><svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg></span>
+      </div>
+    </div>
+
+    <div class="wf-sample-card" id="wf-sample-rd">
+      <div class="wf-sample-row">
+        <!-- icon -->
+        <div class="wf-sample-icon">
+          <!-- Carbon: rocket -->
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><rect x="6.34" y="19" width="11.31" height="2" transform="translate(-10.63 14.34) rotate(-45)"/><path d="M17,30a1,1,0,0,1-.37-.07,1,1,0,0,1-.62-.79l-1-7,2-.28.75,5.27L21,24.52V17a1,1,0,0,1,.29-.71l4.07-4.07A8.94,8.94,0,0,0,28,5.86V4H26.14a8.94,8.94,0,0,0-6.36,2.64l-4.07,4.07A1,1,0,0,1,15,11H7.48L4.87,14.26l5.27.75-.28,2-7-1a1,1,0,0,1-.79-.62,1,1,0,0,1,.15-1l4-5A1,1,0,0,1,7,9h7.59l3.77-3.78A10.92,10.92,0,0,1,26.14,2H28a2,2,0,0,1,2,2V5.86a10.92,10.92,0,0,1-3.22,7.78L23,17.41V25a1,1,0,0,1-.38.78l-5,4A1,1,0,0,1,17,30Z"/></svg>
+        </div>
+        <!-- meta -->
+        <div class="wf-sample-meta">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+            <div class="wf-sample-name" style="margin-bottom:0;">Sample workflow</div>
+            <span class="tag tag-blue">18 sections</span>
+            <span class="tag tag-gray">Read only</span>
+            <span class="tag tag-gray">R&D submission</span>
+          </div>
+          <div class="wf-sample-desc">Explore how sections work together to create a workflow. Use the workflow as-is or customize it to meet your requirements. 
+          </div>
+        </div>
+        <!-- actions -->
+        <div class="wf-sample-actions">
+          <!-- hover-reveal icons -->
+          <!-- Carbon: Copy -->
+          <button class="wf-hover-icon" title="Duplicate">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M28,8h2V4a2.0021,2.0021,0,0,0-2-2H24V4h4Z"/><rect x="17" y="2" width="4" height="2"/><rect x="28" y="11" width="2" height="4"/><path d="M28,18v4H24V10a2.0023,2.0023,0,0,0-2-2H10V4h4V2H10A2.0023,2.0023,0,0,0,8,4V8H4a2.0023,2.0023,0,0,0-2,2V28a2.0023,2.0023,0,0,0,2,2H22a2.0023,2.0023,0,0,0,2-2V24h4a2.0023,2.0023,0,0,0,2-2V18ZM22,28H4V10H22Z"/></svg>
+          </button>
+          <!-- Carbon: View -->
+          <button class="wf-hover-icon" title="Preview">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M30.94,15.66A16.69,16.69,0,0,0,16,5,16.69,16.69,0,0,0,1.06,15.66a1,1,0,0,0,0,.68A16.69,16.69,0,0,0,16,27,16.69,16.69,0,0,0,30.94,16.34,1,1,0,0,0,30.94,15.66ZM16,25c-5.3,0-10.9-3.93-12.93-9C5.1,10.93,10.7,7,16,7s10.9,3.93,12.93,9C26.9,21.07,21.3,25,16,25Z"/><path d="M16,10a6,6,0,1,0,6,6A6,6,0,0,0,16,10Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,16,20Z"/></svg>
+          </button>
+          <!-- Carbon: Download -->
+          <button class="wf-hover-icon" title="Download">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg>
+          </button>
+          <!-- always-visible dropdown — Carbon: ChevronDown -->
+          <button class="wf-dropdown-btn" id="wf-sample-toggle" title="Show sections" onclick="toggleWfSample()">
+            <span class="wf-chev">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+      <!-- sections panel — collapsed by default -->
+      <div class="wf-sample-panel" id="wf-sample-panel">
+        <div class="acc-body">
+          <div class="mandatory-lbl">Sections</div>
+          <div class="sec-row"><span class="sec-row-num">1</span><span class="sec-row-name">Technical objectives</span></div>
+          <div class="sec-row"><span class="sec-row-num">2</span><span class="sec-row-name">Base knowledge example</span></div>
+          <div class="sec-row"><span class="sec-row-num">3</span><span class="sec-row-name">Technological advancement</span></div>
+          <div class="sec-row"><span class="sec-row-num">4</span><span class="sec-row-name">Technological uncertainty</span></div>
+          <div class="sec-row"><span class="sec-row-num">5</span><span class="sec-row-name">Work done</span></div>
+          <div class="sec-row"><span class="sec-row-num">6</span><span class="sec-row-name">Figure integration</span></div>
+          <div class="sec-row"><span class="sec-row-num">7</span><span class="sec-row-name">Cross-example validation</span></div>
+          <div class="sec-row"><span class="sec-row-num">8</span><span class="sec-row-name">Project background</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label">Your workflows</div>
+    <div class="wf-sample-card" id="wf-your-rd">
+      <div class="wf-sample-row">
+        <!-- meta -->
+        <div class="wf-sample-meta">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+            <div class="wf-sample-name" style="margin-bottom:0;">Tax credit report</div>
+            <span class="tag tag-blue">18 skills</span>
+          </div>
+          <div class="wf-sample-desc">Template: Tax credit submission</div>
+        </div>
+        <!-- actions -->
+        <div class="wf-sample-actions">
+          <!-- hover-reveal icons -->
+          <!-- Carbon: Copy -->
+          <button class="wf-hover-icon" title="Duplicate">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M28,8h2V4a2.0021,2.0021,0,0,0-2-2H24V4h4Z"/><rect x="17" y="2" width="4" height="2"/><rect x="28" y="11" width="2" height="4"/><path d="M28,18v4H24V10a2.0023,2.0023,0,0,0-2-2H10V4h4V2H10A2.0023,2.0023,0,0,0,8,4V8H4a2.0023,2.0023,0,0,0-2,2V28a2.0023,2.0023,0,0,0,2,2H22a2.0023,2.0023,0,0,0,2-2V24h4a2.0023,2.0023,0,0,0,2-2V18ZM22,28H4V10H22Z"/></svg>
+          </button>
+          <!-- Carbon: Download -->
+          <button class="wf-hover-icon" title="Download">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg>
+          </button>
+          <!-- Carbon: Edit -->
+          <button class="wf-hover-icon" title="Edit">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg>
+          </button>
+          <!-- Carbon: TrashCan -->
+          <button class="wf-hover-icon" title="Delete">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg>
+          </button>
+          <!-- always-visible dropdown — Carbon: ChevronDown -->
+          <button class="wf-dropdown-btn" id="wf-your-toggle" title="Show sections" onclick="toggleWfYour()">
+            <span class="wf-chev">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+      <!-- sections panel — collapsed by default -->
+      <div class="wf-sample-panel" id="wf-your-panel">
+        <div class="acc-body">
+          <div class="mandatory-lbl">Sections</div>
+          <div class="sec-row"><span class="sec-row-num">1</span><span class="sec-row-name">Technical objectives</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">2</span><span class="sec-row-name">Base knowledge example</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">3</span><span class="sec-row-name">Technological advancement</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">4</span><span class="sec-row-name">Technological uncertainty</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">5</span><span class="sec-row-name">Work done</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">6</span><span class="sec-row-name">Figure integration</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">7</span><span class="sec-row-name">Cross-example validation</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+          <div class="sec-row"><span class="sec-row-num">8</span><span class="sec-row-name">Project background</span><span class="sec-row-edit"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><rect x="2" y="26" width="28" height="2"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="build-body" id="sections-tab" style="display:none;">
+    <p class="build-intro" style="margin-top:20px;">Sections are the building blocks of your workflows. Each section targets one part of the document — such as technical objectives or project background — and contains a prompt, optional source filters, and an AI guide. Reuse sections across multiple workflows, or create new ones tailored to your document structure.</p>
+    <div style="margin-top:4px;" class="sec-label">Sections</div>
+    <div class="sec-toolbar">
+      <input class="sec-search" placeholder="Search sections…" type="text"/>
+      <div class="sec-filter-wrap">
+        <select class="sec-filter"><option>All</option><option>R&amp;D Workflow</option></select>
+      </div>
+      <button class="btn btn-secondary" style="white-space:nowrap;">Import</button>
+      <button class="btn btn-secondary" style="white-space:nowrap;">Create section</button>
+    </div>
+    <div class="sec-count">17 sections available</div>
+
+    <div class="sec-cards">
+      <!-- reusable card macro — wf label · bold title · footer: View | trash + download -->
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Technical objectives</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Base knowledge example</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Technological advancement</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Technological uncertainty</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Work done</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Project background</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Base knowledge project</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-card-wf">R&amp;D WORKFLOW</div>
+        <div class="sec-card-name">Ineligible activities</div>
+        <div class="sec-card-footer">
+          <button class="btn-view">View</button>
+          <div class="sec-card-footer-icons">
+            <span class="sec-card-del" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><rect x="12" y="12" width="2" height="12"/><rect x="18" y="12" width="2" height="12"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><rect x="12" y="2" width="8" height="2"/></svg></span>
+            <span class="sec-card-dl" title="Download"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div><!-- /sec-cards -->
+  </div>
+</div><!-- /screen-build -->
+
+<!-- ══════════════════════════════
+     SCREEN 4: document GENERATE
+══════════════════════════════ -->
+<div class="screen" id="screen-generate">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>Document generation</h1>
+        <p>Choose a workflow to generate your document</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="gen-body">
+    <div class="run-hist">
+    <div>
+
+      <!-- Row 1: Workflow + R&D work period -->
+      <div class="form-row-2" style="margin-bottom:20px;">
+        <div class="form-field">
+          <label class="form-label">Workflow</label>
+          <div class="sel-wrap">
+            <select class="cds-select">
+              <option>Tax credit report</option>
+              <option>Custom Workflow</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Work period <span class="cds-tooltip-wrap"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor" style="vertical-align:middle;color:var(--text-helper);cursor:pointer;"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2zm-1-14a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/><path d="M16 2a14 14 0 100 28A14 14 0 0016 2zm0 26a12 12 0 110-24 12 12 0 010 24z"/></svg><span class="cds-tooltip" style="bottom:auto;top:calc(100% + 8px);">Select the period of project work to include in the document. The workflow only uses information from project sources within the selected dates.</span></span></label>
+          <div class="date-row">
+            <div style="position:relative;flex:1;">
+              <input type="date" class="cds-input" style="padding:0 36px 0 10px;width:100%;"/>
+              <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex;align-items:center;color:var(--icon-secondary);">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg>
+              </span>
+            </div>
+            <span class="date-sep">to</span>
+            <div style="position:relative;flex:1;">
+              <input type="date" class="cds-input" style="padding:0 36px 0 10px;width:100%;"/>
+              <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex;align-items:center;color:var(--icon-secondary);">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contributors -->
+      <div class="form-field" style="margin-bottom:20px;">
+        <label class="form-label">Contributors (optional)</label>
+        <textarea class="cds-textarea" style="height:90px;" placeholder="Include people who directly contributed to the project. Enter one name per line or separated by commas."></textarea>
+      </div>
+
+      <!-- Supporting files and notes (collapsed by default) -->
+      <div class="sup-section" id="sup-section">
+        <div class="sup-section-hdr" onclick="supToggle()">
+          <span>Supporting files and notes (optional)</span>
+          <div class="sup-section-hdr-right">
+            <!-- Carbon: ChevronDown (rotates to up when open) -->
+            <svg class="sup-chevron" width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z"/></svg>
+          </div>
+        </div>
+        <div class="sup-section-body">
+          <textarea class="sup-textarea" id="sup-textarea" placeholder="Add extra context, notes or instructions to include in the workflow" oninput="supCheckNote()"></textarea>
+          <div class="sup-helper" id="sup-helper">
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M14 21.414L8.586 16 10 14.586l4 4 8-8L23.414 12z"/><path d="M16 2a14 14 0 100 28A14 14 0 0016 2zm0 26a12 12 0 110-24 12 12 0 010 24z"/></svg>
+            Saved to Additional_Context/notes.md
+          </div>
+          <div class="sup-btn-row">
+            <button class="sup-btn">
+              Upload file
+              <!-- assets/run-view-icon.svg repurposed as upload affordance; using Carbon Upload arrow -->
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="16 2 6 12 7.41 13.41 15 5.83 15 22 17 22 17 5.83 24.59 13.41 26 12 16 2"/></svg>
+            </button>
+            <button class="sup-btn" id="sup-save-btn" onclick="supSaveNote()">Save note</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow automation -->
+      <div class="wa-label" style="display:flex;align-items:center;gap:6px;">
+        Workflow automation
+        <span class="cds-tooltip-wrap"><svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor" style="vertical-align:middle;color:var(--text-helper);cursor:pointer;"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2zm-1-14a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/><path d="M16 2a14 14 0 100 28A14 14 0 0016 2zm0 26a12 12 0 110-24 12 12 0 010 24z"/></svg><span class="cds-tooltip">Choose how much of the document DocX AI generates automatically and where it pauses for your review</span></span>
+      </div>
+      <div class="wa-grid">
+        <!-- Automatic — selected by default -->
+        <!-- Automatic — Flash (Carbon) -->
+        <div class="wa-tile sel" onclick="selectWa(this)">
+          <!-- checkmark--filled, shown when selected -->
+          <div class="wa-check"><svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z"/></svg></div>
+          <div class="wa-ico">
+            <!-- assets/automatic.svg -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M26,16H22a2.002,2.002,0,0,0-2,2V30h2V25h4v5h2V18A2.002,2.002,0,0,0,26,16Zm-4,7V18h4v5Z"/><path d="M16,27a10.9862,10.9862,0,0,1-9.2156-5H12V20H4v8H6V24.3149A13.0239,13.0239,0,0,0,16,29Z"/><path d="M20,10h5.2155A10.9973,10.9973,0,0,0,5,16H3A13.0048,13.0048,0,0,1,26,7.6849V4h2v8H20Z"/></svg>
+          </div>
+          <div class="wa-title">Automatic</div>
+          <div class="wa-desc">Generate all sections automatically</div>
+        </div>
+        <div class="wa-tile" onclick="selectWa(this)">
+          <div class="wa-check"><svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z"/></svg></div>
+          <div class="wa-ico">
+            <!-- assets/user.svg -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M16,4a5,5,0,1,1-5,5,5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z"/><path d="M26,30H24V25a5,5,0,0,0-5-5H13a5,5,0,0,0-5,5v5H6V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/></svg>
+          </div>
+          <div class="wa-title">Manual</div>
+          <div class="wa-desc">Review and approve each section</div>
+        </div>
+        <div class="wa-tile" onclick="selectWa(this)">
+          <div class="wa-check"><svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z"/></svg></div>
+          <div class="wa-ico">
+            <!-- assets/settings--adjust.svg -->
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M30,8h-4.1c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2v2h14.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30V8z M21,12c-1.7,0-3-1.3-3-3s1.3-3,3-3s3,1.3,3,3S22.7,12,21,12z"/><path d="M2,24h4.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30v-2H15.9c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2V24z M11,20c1.7,0,3,1.3,3,3s-1.3,3-3,3s-3-1.3-3-3S9.3,20,11,20z"/></svg>
+          </div>
+          <div class="wa-title">Custom</div>
+          <div class="wa-desc">Choose which sections are generated automatically</div>
+        </div>
+      </div>
+
+      <!-- Bottom CTA row -->
+      <div class="gen-cta-row" style="justify-content:flex-end;">
+        <button class="btn btn-primary" style="gap:10px;">
+          Generate document
+          <!-- Carbon: ArrowRight -->
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l12-12z"/></svg>
+        </button>
+      </div>
+
+    </div>
+    </div>
+  </div>
+</div><!-- /screen-generate -->
+
+<!-- ══════════════════════════════
+     SCREEN 5: YOUR DOCUMENTS
+══════════════════════════════ -->
+<div class="screen" id="screen-documents">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>All documents</h1>
+        <p>View, edit, and share documents</p>
+      </div>
+    </div>
+    <div class="page-hdr-actions">
+      <button class="btn btn-primary" style="gap:8px;" onclick="showScreen('generate',null)">Generate document <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l14-14z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="lib-body">
+    <div class="docs-empty run-hist">
+      <div class="empty-state">
+        <span class="empty-ico">
+          <!-- assets/document.svg -->
+          <svg width="28" height="28" fill="currentColor" viewBox="0 0 32 32"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="16" width="12" height="2"/></svg>
+        </span>
+        No documents yet — <span style="color:var(--link-primary);cursor:pointer;" onclick="showScreen('generate',null)">generate one</span>.
+      </div>
+    </div>
+  </div>
+</div><!-- /screen-documents -->
+
+<!-- ══════════════════════════════
+     SCREEN 6: RUN HISTORY
+══════════════════════════════ -->
+<div class="screen" id="screen-runhistory">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>Run history</h1>
+        <p>Past generation runs and their status</p>
+      </div>
+    </div>
+    <div class="page-hdr-actions">
+      <button class="btn btn-primary" style="gap:8px;" onclick="showScreen('generate',null)">Generate document <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l14-14z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="lib-body">
+    <p class="lib-desc">Every time you run the generator a record is added here. Use it to replay settings, inspect logs, or compare outputs across runs.</p>
+    <div class="run-hist" style="background:var(--background);">
+      <div class="rh-hdr">
+        <span class="rh-hdr-lbl">RUN HISTORY</span>
+        <span class="tag tag-gray">0 runs</span>
+      </div>
+      <div class="empty-state">No runs yet — <span style="color:var(--link-primary);cursor:pointer;" onclick="showScreen('generate',null)">generate a document</span> to see runs here.</div>
+    </div>
+  </div>
+</div><!-- /screen-runhistory -->
+
+<!-- ══════════════════════════════
+     SCREEN 7: INSIGHTS
+══════════════════════════════ -->
+<div class="screen" id="screen-insights">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>Insights</h1>
+        <p>Live metrics for the current run — auto-refreshes every 5 minutes. Updated <span id="insights-updated">--:--:--</span>.</p>
+      </div>
+    </div>
+    <div class="page-hdr-actions">
+      <button class="btn btn-ghost" onclick="refreshInsights()">Refresh
+        <!-- Carbon: Renew -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M12 10H6.78A11 11 0 0127 16h2A13 13 0 006 7.68V4H4v8h8zm8 12h5.22A11 11 0 015 16H3a13 13 0 0023 8.32V28h2v-8h-8z"/></svg>
+      </button>
+      <button class="btn btn-ghost" disabled style="color:var(--text-disabled);cursor:default;">Export
+        <!-- Carbon: Upload -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M6 20l1.41 1.41L15 13.83V30h2V13.83l7.59 7.58L26 20 16 10 6 20zM4 8V4h24v4h2V4a2 2 0 00-2-2H4a2 2 0 00-2 2v4z" transform="matrix(1 0 0 1 0 0)"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="lib-body">
+    <h2 class="ins-h">Template generation
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32" aria-label="Information"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 101.5 1.5A1.5 1.5 0 0016 8z"/><path d="M16 30a14 14 0 1114-14 14 14 0 01-14 14zm0-26a12 12 0 1012 12A12 12 0 0016 4z"/></svg>
+    </h2>
+    <div class="ins-box">No templates generated yet — upload a document in Workflows to generate a workflow.</div>
+
+    <h2 class="ins-h" style="margin-top:32px;">Governance &amp; metrics
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32" aria-label="Information"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 101.5 1.5A1.5 1.5 0 0016 8z"/><path d="M16 30a14 14 0 1114-14 14 14 0 01-14 14zm0-26a12 12 0 1012 12A12 12 0 0016 4z"/></svg>
+    </h2>
+    <div class="ins-chip-row">
+      <span class="ins-chip">
+        <!-- Carbon: Chart line -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M4.67 28l6.39-12 7.3 6.49a2 2 0 001.7.47 2 2 0 001.4-1l6.15-11.52-1.76-.94-6.15 11.54-7.3-6.49a2 2 0 00-1.7-.47 2 2 0 00-1.4 1L4 24.22V2H2v26a2 2 0 002 2h26v-2z"/></svg>
+        Execution metrics
+      </span>
+      <span class="ins-chip-note">Add these to a workflow and run it to populate the metrics below.</span>
+    </div>
+    <div class="ins-box">No workflow run recorded yet — start a run to see live metrics here.</div>
+  </div>
+</div><!-- /screen-insights -->
+
+<!-- ══════════════════════════════
+     SCREEN 8: DISCOVER
+══════════════════════════════ -->
+<div class="screen" id="screen-discover">
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-title">
+        <h1>Discover</h1>
+        <p>Find innovation opportunities and synergies across your R&amp;D output documents</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lib-body">
+    <p class="lib-desc">Upload or select existing documents, customise the analysis prompt, and let the AI uncover patterns, opportunities, and actionable insights to build your innovation pipeline.</p>
+
+    <h2 class="ins-h">Discovery Reports</h2>
+    <p class="ins-sub">View all previously generated discovery analysis reports.</p>
+    <div class="ins-box ins-box-center">
+      <svg width="32" height="32" fill="currentColor" viewBox="0 0 32 32" style="color:var(--icon-secondary);"><path d="M4.67 28l6.39-12 7.3 6.49a2 2 0 001.7.47 2 2 0 001.4-1l6.15-11.52-1.76-.94-6.15 11.54-7.3-6.49a2 2 0 00-1.7-.47 2 2 0 00-1.4 1L4 24.22V2H2v26a2 2 0 002 2h26v-2z"/></svg>
+      <p>No discovery reports found yet.</p>
+      <p>Run a discovery analysis below to generate your first report.</p>
+    </div>
+
+    <h2 class="ins-h" style="margin-top:32px;">R&amp;D Documents</h2>
+    <p class="ins-sub">Select which R&amp;D documents to include in the analysis.</p>
+    <div class="ins-box ins-box-center" id="disc-doc-empty">
+      <svg width="32" height="32" fill="currentColor" viewBox="0 0 32 32" style="color:var(--icon-secondary);"><path d="M25.7 9.3l-7-7A1 1 0 0018 2H8a2 2 0 00-2 2v24a2 2 0 002 2h16a2 2 0 002-2V10a1 1 0 00-.3-.7zM18 4.4l5.6 5.6H18zM24 28H8V4h8v6a2 2 0 002 2h6z"/></svg>
+      <p>No R&amp;D output documents found yet.</p>
+      <p>Use the Upload button below to add documents, or run a workflow to generate outputs.</p>
+    </div>
+    <div class="ins-box" id="disc-doc-list" style="display:none;padding:8px 0;"></div>
+
+    <h2 class="ins-h" style="margin-top:32px;">Discovery Prompt</h2>
+    <p class="ins-sub">Customize the prompt to focus the AI's document analysis.</p>
+    <div class="disc-prompt-toggle" id="disc-prompt-toggle" onclick="toggleDiscPrompt()">
+      Analysis prompt
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><polygon points="16,22 6,12 7.4,10.6 16,19.2 24.6,10.6 26,12"/></svg>
+    </div>
+    <div class="disc-prompt-panel" id="disc-prompt-panel">
+      <textarea class="cds-textarea" style="height:120px;padding-right:16px;" aria-label="Analysis prompt">Analyse the selected R&amp;D documents and identify innovation opportunities, synergies, recurring technical themes, and actionable next steps.</textarea>
+    </div>
+
+    <div class="ins-chip-row" style="margin-top:16px;gap:8px;">
+      <input type="file" id="disc-file-input" multiple style="display:none;" onchange="onDiscoverUpload(this)">
+      <button class="btn btn-secondary" onclick="document.getElementById('disc-file-input').click()">Upload R&amp;D documents
+        <!-- Carbon: Upload -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M6 20l1.41 1.41L15 13.83V30h2V13.83l7.59 7.58L26 20 16 10 6 20zM4 8V4h24v4h2V4a2 2 0 00-2-2H4a2 2 0 00-2 2v4z"/></svg>
+      </button>
+      <button class="btn btn-secondary" id="disc-run-btn" disabled>Run Discovery Analysis
+        <!-- Carbon: Search -->
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 32 32"><path d="M29 27.586l-7.552-7.552a11.018 11.018 0 10-1.414 1.414L27.586 29zM4 13a9 9 0 119 9 9.01 9.01 0 01-9-9z"/></svg>
+      </button>
+    </div>
+    <p class="ins-sub" id="disc-run-hint" style="margin-top:12px;">Upload at least one R&amp;D document above to enable analysis.</p>
+  </div>
+</div><!-- /screen-discover -->
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+
+
+<script>
+// ── Global connection state ──────────────────────────────────
+var githubConnected = false;
+
+// ── Screen navigation ────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+
+  // Update header tabs
+  ['home','connect','build','generate'].forEach(s => {
+    const el = document.getElementById('htab-' + s);
+    if (el) el.classList.toggle('active', s === id);
+  });
+
+  // Update side nav items
+  ['home','connect','build','generate','documents','runhistory','insights','discover'].forEach(s => {
+    const el = document.getElementById('snav-' + s);
+    if (el) el.classList.toggle('active', s === id);
+  });
+
+  // When returning to home, refresh the get-started card state
+  if (id === 'home') refreshGetStarted();
+  if (id === 'insights') refreshInsights();
+}
+
+// ── Insights: refresh timestamp ──────────────────────────────
+function refreshInsights() {
+  document.getElementById('insights-updated').textContent = new Date().toLocaleTimeString('en-GB');
+}
+setInterval(function () {
+  if (document.getElementById('screen-insights').classList.contains('active')) refreshInsights();
+}, 5 * 60 * 1000);
+
+// ── Discover: analysis prompt toggle, upload, run ────────────
+function toggleDiscPrompt() {
+  document.getElementById('disc-prompt-panel').classList.toggle('open');
+  document.getElementById('disc-prompt-toggle').classList.toggle('open');
+}
+function onDiscoverUpload(input) {
+  var files = Array.from(input.files);
+  if (!files.length) return;
+  var list = document.getElementById('disc-doc-list');
+  var empty = document.getElementById('disc-doc-empty');
+  if (empty) empty.style.display = 'none';
+  files.forEach(function (f) {
+    var row = document.createElement('label');
+    row.className = 'disc-doc-row';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = true;
+    cb.onchange = updateDiscoverRun;
+    var name = document.createElement('span');
+    name.textContent = f.name;
+    row.appendChild(cb);
+    row.appendChild(name);
+    list.appendChild(row);
+  });
+  list.style.display = 'block';
+  input.value = '';
+  updateDiscoverRun();
+}
+function updateDiscoverRun() {
+  var any = document.querySelectorAll('#disc-doc-list input:checked').length > 0;
+  document.getElementById('disc-run-btn').disabled = !any;
+  document.getElementById('disc-run-hint').style.display = any ? 'none' : '';
+}
+
+// ── Side nav toggle ──────────────────────────────────────────
+function toggleNav() {
+  const nav = document.getElementById('side-nav');
+  const shell = nav.closest('.shell');
+  nav.classList.toggle('collapsed');
+  shell.classList.toggle('nav-collapsed');
+}
+
+// ── Side nav resize ──────────────────────────────────────────
+(function () {
+  const nav = document.getElementById('side-nav');
+  const handle = document.getElementById('snav-resizer');
+  const shell = nav.closest('.shell');
+  handle.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    nav.classList.add('resizing');
+    const left = nav.getBoundingClientRect().left;
+    function move(ev) {
+      const w = Math.max(160, Math.min(360, ev.clientX - left));
+      shell.style.setProperty('--nav-w', w + 'px');
+    }
+    function up(ev) {
+      nav.classList.remove('resizing');
+      handle.releasePointerCapture(ev.pointerId);
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+    }
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+  });
+})();
+
+// ── Workflow sample card accordion ──────────────────────────
+// ── Workflow automation tile selection ───────────────────────
+function selectWa(tile) {
+  tile.closest('.wa-grid').querySelectorAll('.wa-tile').forEach(t => {
+    t.classList.remove('sel');
+  });
+  tile.classList.add('sel');
+}
+
+function toggleWfSample() {
+  const panel  = document.getElementById('wf-sample-panel');
+  const toggle = document.getElementById('wf-sample-toggle');
+  const isOpen = panel.classList.toggle('open');
+  toggle.classList.toggle('open', isOpen);
+}
+
+function toggleWfYour() {
+  const panel  = document.getElementById('wf-your-panel');
+  const toggle = document.getElementById('wf-your-toggle');
+  const isOpen = panel.classList.toggle('open');
+  toggle.classList.toggle('open', isOpen);
+}
+
+// ── Build page tab switch ────────────────────────────────────
+function switchTab(btn, targetId) {
+  btn.parentElement.querySelectorAll('.cds-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#workflows-tab, #sections-tab').forEach(p => p.style.display = 'none');
+  const target = document.getElementById(targetId);
+  if (target) target.style.display = '';
+}
+
+// ── Generic source card expand/collapse ─────────────────────
+function toggleSrcPanel(id) {
+  var wrap = document.getElementById('src-card-' + id + '-wrap');
+  if (!wrap) return;
+  var isOpen = wrap.classList.toggle('src-open');
+  var btn = wrap.querySelector('.src-action');
+  if (btn) btn.textContent = isOpen ? 'Hide' : 'Add source';
+}
+
+// ── GitHub connection panel (delegates to toggleSrcPanel) ────
+var ghActiveTab = 'enterprise';
+
+function ghOpenPanel()  { var w = document.getElementById('src-card-github-wrap'); if(w && !w.classList.contains('src-open')) toggleSrcPanel('github'); }
+function ghClosePanel() { var w = document.getElementById('src-card-github-wrap'); if(w &&  w.classList.contains('src-open')) toggleSrcPanel('github'); }
+
+function ghSwitchTab(tab) {
+  ghActiveTab = tab;
+  document.getElementById('gh-sw-enterprise').classList.toggle('active', tab === 'enterprise');
+  document.getElementById('gh-sw-public').classList.toggle('active', tab === 'public');
+  document.getElementById('gh-fields-enterprise').style.display = tab === 'enterprise' ? '' : 'none';
+  document.getElementById('gh-fields-public').style.display    = tab === 'public'     ? '' : 'none';
+  ghCheckReady(tab);
+}
+
+function ghTogglePassword(inputId, btn) {
+  var inp = document.getElementById(inputId);
+  var show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  // swap icon opacity as visual cue
+  btn.style.opacity = show ? '1' : '0.5';
+}
+
+function ghAddRepo(tab) {
+  var repoInput = document.getElementById('gh-repo-' + tab);
+  var url = repoInput.value.trim();
+  if (!url) return;
+  var list = document.getElementById('gh-repos-' + tab);
+  var tag = document.createElement('div');
+  tag.className = 'gh-repo-tag';
+  tag.innerHTML = '<span>' + url + '</span>'
+    + '<button title="Remove" onclick="this.parentElement.remove();ghCheckReady(\'' + tab + '\')">'
+    + '<svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><path d="M17.41 16L24 9.41 22.59 8 16 14.59 9.41 8 8 9.41 14.59 16 8 22.59 9.41 24 16 17.41 22.59 24 24 22.59z"/></svg>'
+    + '</button>';
+  list.appendChild(tag);
+  repoInput.value = '';
+  ghCheckReady(tab);
+}
+
+function ghCheckReady(tab) {
+  var token = document.getElementById('gh-token-' + tab).value.trim();
+  var repo  = document.getElementById('gh-repo-'  + tab).value.trim();
+  var hasTags = document.getElementById('gh-repos-' + tab).children.length > 0;
+  var ready = token.length > 0 && (repo.length > 0 || hasTags);
+  var btn = document.getElementById('gh-connect-btn');
+  btn.classList.toggle('ready', ready);
+}
+
+// ── Token Enter key → show "Token connected" notice ──────────
+function ghTokenEnter(e, tab) {
+  if (e.key !== 'Enter') return;
+  var val = document.getElementById('gh-token-' + tab).value.trim();
+  if (!val) return;
+  document.getElementById('gh-token-notice-' + tab).classList.add('visible');
+  ghCheckReady(tab);
+}
+
+function ghDoConnect() {
+  var btn = document.getElementById('gh-connect-btn');
+  if (!btn.classList.contains('ready')) return;
+  githubConnected = true;
+  // mark card connected
+  var card = document.getElementById('src-card-github');
+  card.classList.add('connected');
+  // update header button
+  var hdrBtn = document.getElementById('github-connect-btn');
+  hdrBtn.textContent = 'Connected ✓';
+  hdrBtn.style.color = 'var(--support-success)';
+  hdrBtn.onclick = null;
+  // close panel
+  ghClosePanel();
+  // show success modal
+  document.getElementById('src-added-overlay').classList.add('open');
+  // refresh get-started card
+  refreshGetStarted();
+}
+
+// ── Source added modal helpers ────────────────────────────────
+function srcAddedClose() {
+  document.getElementById('src-added-overlay').classList.remove('open');
+}
+
+function srcAddedGoWorkflows() {
+  srcAddedClose();
+  showScreen('build', null);
+}
+
+// ── Refresh get-started card state ──────────────────────────
+function refreshGetStarted() {
+  if (!githubConnected) return;
+
+  // Step 1: swap disconnected → connected state
+  document.getElementById('gs-s1-disconnected').style.display = 'none';
+  document.getElementById('gs-s1-connected').style.display    = 'block';
+
+  // Step 2: activate — remove disabled styling, enable button
+  var step2   = document.getElementById('gs-step-2');
+  var s2num   = document.getElementById('gs-s2-num');
+  var s2btn   = document.getElementById('gs-s2-btn');
+  step2.style.opacity = '1';
+  s2num.classList.remove('disabled');
+  s2num.style.borderColor = 'var(--border-interactive)';
+  s2num.style.color       = 'var(--border-interactive)';
+  s2btn.classList.remove('disabled');
+  s2btn.classList.replace('btn-gs-primary', 'btn-gs-blue');
+  s2btn.disabled = false;
+}
+
+// ── Supporting files & notes section ─────────────────────────
+function supToggle() {
+  document.getElementById('sup-section').classList.toggle('open');
+}
+
+function supCheckNote() {
+  var val = document.getElementById('sup-textarea').value.trim();
+  var btn = document.getElementById('sup-save-btn');
+  if (val.length > 0) {
+    btn.classList.add('active');
+    btn.disabled = false;
+  } else {
+    btn.classList.remove('active');
+    btn.disabled = true;
+    // hide saved notice if text is cleared
+    document.getElementById('sup-helper').classList.remove('visible');
+  }
+}
+
+function supSaveNote() {
+  var btn = document.getElementById('sup-save-btn');
+  if (!btn.classList.contains('active')) return;
+  document.getElementById('sup-helper').classList.add('visible');
+}
+</script>
+
+<!-- ══════════════════════════════
+     TEARSHEET: Create workflow from sections
+══════════════════════════════ -->
+<div class="ts-overlay" id="ts-overlay"></div>
+
+<!-- ── Source Added Success Modal ── -->
+<div class="src-added-overlay" id="src-added-overlay">
+  <div class="src-added-modal">
+    <button class="src-added-close" onclick="srcAddedClose()" title="Close">
+      <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M17.41 16L24 9.41 22.59 8 16 14.59 9.41 8 8 9.41 14.59 16 8 22.59 9.41 24 16 17.41 22.59 24 24 22.59z"/></svg>
+    </button>
+    <div class="src-added-modal-icon">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="var(--support-success)"><path d="M14 21.414L8.586 16 10 14.586l4 4 8-8L23.414 12z"/><path d="M16 2a14 14 0 100 28A14 14 0 0016 2zm0 26a12 12 0 110-24 12 12 0 010 24z"/></svg>
+    </div>
+    <div>
+      <h2>Project source added</h2>
+      <p style="margin-top:8px;">GitHub is connected. Repositories are ready to use. Now let's create your workflow.</p>
+    </div>
+    <div class="src-added-modal-actions">
+      <button class="btn btn-primary" onclick="srcAddedGoWorkflows()" style="gap:8px;">Go to Workflows <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6L16.57 7.393 26.15 17H4v2h22.15l-9.58 9.607L18 30l14-14z"/></svg></button>
+    </div>
+  </div>
+</div>
+<div class="ts-panel" id="ts-panel">
+
+  <!-- Header -->
+  <div class="ts-hdr">
+    <span class="ts-title">Create workflow</span>
+    <button class="ts-close" onclick="tsClose()" title="Close">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor"><path d="M17.41 16L24 9.41 22.59 8 16 14.59 9.41 8 8 9.41 14.59 16 8 22.59 9.41 24 16 17.41 22.59 24 24 22.59z"/></svg>
+    </button>
+  </div>
+
+  <!-- Outer body: left form col + right preview col -->
+  <div class="ts-outer-body">
+
+    <!-- ── LEFT COLUMN ── -->
+    <div class="ts-left-col">
+
+      <!-- scrollable form area -->
+      <div class="ts-body">
+
+        <!-- Workflow name -->
+        <div class="ts-field">
+          <label class="ts-label" for="ts-wf-name">Name</label>
+          <input class="ts-input" id="ts-wf-name" type="text" placeholder="Enter a name for your workflow. For example, Quarterly evidence report" oninput="tsCheckReady()"/>
+        </div>
+
+        <!-- Description -->
+        <div class="ts-field">
+          <label class="ts-label" for="ts-wf-desc">Description</label>
+          <textarea class="ts-textarea" id="ts-wf-desc" placeholder="Provide a short description about the workflow."></textarea>
+        </div>
+
+        <!-- Persona -->
+        <div class="ts-field">
+          <label class="ts-label" for="ts-wf-persona">Persona</label>
+          <textarea class="ts-textarea" id="ts-wf-persona" placeholder="Set a role the workflow should assume to generate your document. For example, you're a technical writer specializing in documentation."></textarea>
+        </div>
+
+        <!-- Guide -->
+        <div class="ts-field">
+          <label class="ts-label" for="ts-wf-guide">Guide</label>
+          <textarea class="ts-textarea" id="ts-wf-guide" placeholder="Provide any extra details or requirements to produce your document. For example, emphasize novelty, and technical depth."></textarea>
+        </div>
+
+        <!-- Build method selector -->
+        <div class="ts-field">
+          <label class="ts-label">Choose how to build your workflow</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border-subtle-01);margin-top:4px;">
+            <button id="ts-method-sections" onclick="tsSetMethod('sections')"
+              style="padding:12px 16px;background:var(--layer-03);border:none;border-right:1px solid var(--border-subtle-01);color:var(--text-primary);font:600 14px/1 var(--font);font-family:var(--font);cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;transition:background .1s;">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <!-- Carbon: List -->
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M10 6h18v2H10zm0 9h18v2H10zm0 9h18v2H10zM4 7a1 1 0 111 1 1 1 0 01-1-1zm0 9a1 1 0 111 1 1 1 0 01-1-1zm0 9a1 1 0 111 1 1 1 0 01-1-1z"/></svg>
+                From sections
+              </span>
+              <span style="font:400 11px/1.4 var(--font);color:var(--text-secondary);font-weight:400;">Build using reusable content sections</span>
+            </button>
+            <button id="ts-method-template" onclick="tsSetMethod('template')"
+              style="padding:12px 16px;background:transparent;border:none;color:var(--text-secondary);font:600 14px/1 var(--font);font-family:var(--font);cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;transition:background .1s;">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <!-- Carbon: Template -->
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 00-2 2v20a2 2 0 002 2h20a2 2 0 002-2V6a2 2 0 00-2-2zm0 2v4H6V6zm0 20H6V12h20z"/><path d="M9 15h5v5H9zm7 0h7v2h-7zm0 4h7v2h-7z"/></svg>
+                From template
+              </span>
+              <span style="font:400 11px/1.4 var(--font);color:var(--text-secondary);font-weight:400;">Upload a PDF or DOCX template</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Instruction (sections method) -->
+        <p class="ts-instruction" id="ts-instruction-sections">Drag sections from the left onto the canvas (or click to add) to assemble the workflow. The studio flags when a section needs another section that isn't there yet or runs too late. Data ingestion runs automatically before every workflow.</p>
+
+        <!-- Template upload (template method, hidden by default) -->
+        <div id="ts-template-upload" style="display:none;margin-bottom:16px;">
+          <div class="ts-field">
+            <label class="ts-label">Template file</label>
+            <div style="border:1px dashed var(--border-subtle-01);background:var(--field-01);padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;" onclick="document.getElementById('ts-template-file').click()">
+              <!-- Carbon: Upload -->
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 32 32"><path d="M21 24H11a5 5 0 01-.44-9.97 7 7 0 1113.88 0A5 5 0 0121 24zm-5-18a5 5 0 00-4.9 4.02l-.14.84-.85.05A3 3 0 0011 17h10a3 3 0 00.89-5.86l-.85-.28-.05-.89A5 5 0 0016 6z"/><path d="M17 28h-2v-8.59l-2.29 2.3-1.42-1.42L16 15.59l4.71 4.71-1.42 1.41L17 19.41z"/></svg>
+              <div style="font:400 14px/1.43 var(--font);color:var(--text-secondary);text-align:center;">
+                Drag and drop a file here, or <span style="color:var(--link-primary);">browse</span>
+              </div>
+              <div style="font:400 12px/1.33 var(--font);color:var(--text-helper);">Supported formats: PDF, DOCX · Max size 25 MB</div>
+            </div>
+            <input type="file" id="ts-template-file" accept=".pdf,.docx" style="display:none;" onchange="tsHandleTemplateFile(this)"/>
+          </div>
+          <div id="ts-template-file-name" style="display:none;margin-top:8px;padding:8px 12px;background:var(--layer-02);font:400 13px/1.5 var(--font);color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+            <!-- Carbon: Document -->
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M25.7 9.3l-7-7A1 1 0 0018 2H8a2 2 0 00-2 2v24a2 2 0 002 2h16a2 2 0 002-2V10a1 1 0 00-.3-.7zM18 4.4L23.6 10H18zM24 28H8V4h8v8h8z"/></svg>
+            <span id="ts-template-file-label" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <button style="background:none;border:none;color:var(--text-secondary);cursor:pointer;padding:0;line-height:1;" onclick="tsClearTemplateFile()" title="Remove file">
+              <!-- Carbon: Close -->
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 32 32"><path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4 14.6 16 8 22.6 9.4 24 16 17.4 22.6 24 24 22.6 17.4 16z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div id="ts-sections-controls" class="ts-search-wrap">
+          <input class="ts-search" id="ts-search" type="text" placeholder="Find sections…" oninput="tsFilterSections()"/>
+          <button class="ts-search-add" title="Create new section" onclick="tsCreateSection()">+</button>
+        </div>
+
+        <!-- Two columns: source list + canvas (sections method only) -->
+        <div class="ts-columns" id="ts-sections-columns">
+
+          <!-- LEFT: unified source list -->
+          <div class="ts-src-panel" style="display:flex;flex-direction:column;overflow:hidden;">
+            <div class="ts-src-hdr">
+              <span class="ts-src-hdr-lbl">Content Sections</span>
+              <span class="ts-src-hdr-req">Required · add at least one</span>
+            </div>
+            <div class="ts-src-list" id="ts-unified-list" style="max-height:260px;">
+              <div id="ts-content-list"></div>
+              <div class="ts-helpers-hdr" id="ts-helpers-hdr" style="display:none;">
+                <span class="ts-src-hdr-lbl">Helpers</span>
+                <span style="font:400 11px/1 var(--font);color:var(--text-secondary);">Optional</span>
+              </div>
+              <div id="ts-helpers-list"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: canvas -->
+          <div class="ts-canvas" id="ts-canvas-wrap">
+            <div class="ts-auto-tile">
+              <div class="ts-auto-badge">Automatic</div>
+              <div class="ts-auto-name">Data ingestion</div>
+              <div class="ts-auto-desc">Runs first on every workflow</div>
+            </div>
+            <div class="ts-drop-zone" id="ts-drop-zone"
+              ondragover="tsDragOver(event)"
+              ondragleave="tsDragLeave(event)"
+              ondrop="tsDrop(event)">
+              <div class="ts-drop-empty" id="ts-drop-empty">Drop sections here to build the run order.</div>
+              <div id="ts-canvas-tiles" style="display:flex;flex-direction:column;gap:0;"></div>
+            </div>
+            <div class="ts-status" id="ts-status">No sections yet</div>
+          </div>
+
+        </div><!-- /ts-columns -->
+
+        <!-- Bob write checkbox -->
+        <div class="ts-check-row">
+          <input class="ts-checkbox" type="checkbox" id="ts-bob-write" checked/>
+          <div>
+            <label class="ts-check-label" for="ts-bob-write">Have Bob write the workflow guide</label>
+            <div class="ts-check-desc">Bob reads these selected prompts and writes the WORKFLOW_GUIDE — which steps are optional, and which of them read each other's output. Every run reads it before its first step. Left unticked, the workflow still gets a guide, but one that lists the run order and nothing more. A guide this workflow already has is never overwritten either way.</div>
+          </div>
+        </div>
+
+      </div><!-- /ts-body -->
+
+    </div><!-- /ts-left-col -->
+
+    <!-- ── RIGHT COLUMN: Document preview ── -->
+    <div class="ts-preview-col">
+      <div class="ts-preview-body">
+        <div class="ts-paper" id="ts-paper">
+          <!-- Header row -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+            <div>
+              <div class="ts-paper-co">Company Name Pty Ltd</div>
+              <div class="ts-paper-abn">ABN 00 000 000 000</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="ts-paper-period-lbl">R&amp;D period</div>
+              <div class="ts-paper-period-val">FY 2024–2025</div>
+            </div>
+          </div>
+          <hr class="ts-paper-rule"/>
+          <div class="ts-paper-title">R&amp;D Tax Incentive Submission</div>
+          <!-- Dynamic sections injected here -->
+          <div id="ts-preview-sections">
+            <div class="ts-paper-empty">Add sections to the canvas to see a live preview.</div>
+          </div>
+          <div class="ts-paper-footer">Confidential · Generated by DocX AI · Do not distribute without authorisation</div>
+        </div>
+      </div>
+    </div><!-- /ts-preview-col -->
+
+  </div><!-- /ts-outer-body -->
+
+  <!-- Footer: full-width bottom bar, buttons right-aligned -->
+  <div class="ts-footer">
+    <button class="ts-footer-cancel" onclick="tsClose()">Cancel</button>
+    <button class="ts-footer-create" id="ts-create-btn" onclick="tsCreateWorkflow()">Create workflow</button>
+  </div>
+
+</div><!-- /ts-panel -->
+
+<script>
+// ── Tearsheet data ───────────────────────────────────────────
+var TS_CONTENT = [
+  'Technical objectives','Base knowledge example','Technological advancement',
+  'Technological uncertainty','Work done','Project background',
+  'Base knowledge project','Ineligible activities','Mandatory sections'
+];
+var TS_HELPERS = [
+  'Figure integration','Normalisation','Cross-example validation',
+  'Glossary generation','Visual placeholders','Completion guide','Word conversion'
+];
+
+var tsCanvasSections = []; // [{name, type}]  type: 'content'|'helper'
+var tsDraggingSource = null; // name being dragged from left panel
+var tsDragCanvasIdx  = null; // index being dragged within canvas
+
+// ── Open / close ─────────────────────────────────────────────
+function tsOpen() {
+  document.getElementById('ts-overlay').classList.add('open');
+  document.getElementById('ts-panel').classList.add('open');
+  tsRenderSourceLists();
+  tsRenderCanvas();
+  // reset fields
+  ['ts-wf-name','ts-wf-desc','ts-wf-persona','ts-wf-guide','ts-search'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('ts-bob-write').checked = true;
+  tsCanvasSections = [];
+  tsRenderCanvas();
+  tsCheckReady();
+  tsUpdatePreview();
+}
+function tsClose() {
+  document.getElementById('ts-overlay').classList.remove('open');
+  document.getElementById('ts-panel').classList.remove('open');
+}
+
+// ── Render left source lists ─────────────────────────────────
+function tsRenderSourceLists(filter) {
+  filter = (filter||'').toLowerCase();
+  var inCanvas = tsCanvasSections.map(function(s){ return s.name; });
+
+  function makeRow(name, type) {
+    if (filter && name.toLowerCase().indexOf(filter) === -1) return '';
+    var inC = inCanvas.indexOf(name) !== -1;
+    return '<div class="ts-src-row' + (inC ? ' selected' : '') + '" '
+      + 'draggable="true" '
+      + 'ondragstart="tsSrcDragStart(event,\'' + name.replace(/'/g,"\\'") + '\')" '
+      + 'ondragend="tsSrcDragEnd(event)" '
+      + 'data-name="' + name + '" data-type="' + type + '">'
+      + '<span class="ts-drag-handle"><svg width="12" height="16" viewBox="0 0 12 20" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="10" r="1.5"/><circle cx="9" cy="10" r="1.5"/><circle cx="3" cy="17" r="1.5"/><circle cx="9" cy="17" r="1.5"/></svg></span>'
+      + '<span class="ts-src-name">' + name + '</span>'
+      + '<button class="ts-src-add" title="Add to canvas" onclick="tsAddToCanvas(\'' + name.replace(/'/g,"\\'") + '\',\'' + type + '\')">'
+      + '<svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><path d="M17 15V8h-2v7H8v2h7v7h2v-7h7v-2z"/></svg>'
+      + '</button>'
+      + '</div>';
+  }
+
+  var contentHtml = TS_CONTENT.map(function(n){ return makeRow(n,'content'); }).join('');
+  var helperHtml  = TS_HELPERS.map(function(n){ return makeRow(n,'helper');  }).join('');
+  document.getElementById('ts-content-list').innerHTML = contentHtml || '<div style="padding:10px 12px;font:400 12px/1.5 var(--font);color:var(--text-helper);">No matches</div>';
+  document.getElementById('ts-helpers-list').innerHTML = helperHtml  || '';
+  // show helpers sub-header only when there are helper rows to show
+  var hdrEl = document.getElementById('ts-helpers-hdr');
+  if (hdrEl) hdrEl.style.display = helperHtml ? '' : 'none';
+}
+
+function tsFilterSections() {
+  tsRenderSourceLists(document.getElementById('ts-search').value);
+}
+
+function tsCreateSection() {
+  var name = prompt('New section name:');
+  if (!name || !name.trim()) return;
+  name = name.trim();
+  TS_CONTENT.push(name);
+  tsRenderSourceLists(document.getElementById('ts-search').value);
+}
+
+// ── Canvas render ─────────────────────────────────────────────
+function tsRenderCanvas() {
+  var zone  = document.getElementById('ts-canvas-tiles');
+  var empty = document.getElementById('ts-drop-empty');
+  zone.innerHTML = '';
+  if (tsCanvasSections.length === 0) {
+    empty.style.display = '';
+    tsUpdateStatus();
+    return;
+  }
+  empty.style.display = 'none';
+  tsCanvasSections.forEach(function(sec, idx) {
+    // connector dot before each tile (after first)
+    if (idx > 0) {
+      var dot = document.createElement('div');
+      dot.className = 'ts-connector';
+      zone.appendChild(dot);
+    }
+    var tile = document.createElement('div');
+    tile.className = 'ts-canvas-tile';
+    tile.setAttribute('draggable','true');
+    tile.setAttribute('data-idx', idx);
+    tile.ondragstart = function(e){ tsCanvasDragStart(e, idx); };
+    tile.ondragover  = function(e){ tsCanvasDragOver(e, idx); };
+    tile.ondragleave = function(e){ tile.classList.remove('drag-over'); };
+    tile.ondrop      = function(e){ tsCanvasDrop(e, idx); };
+    tile.ondragend   = function(e){ tile.classList.remove('drag-over'); tsDragCanvasIdx = null; };
+    tile.innerHTML =
+      '<span class="ts-drag-handle"><svg width="12" height="16" viewBox="0 0 12 20" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="10" r="1.5"/><circle cx="9" cy="10" r="1.5"/><circle cx="3" cy="17" r="1.5"/><circle cx="9" cy="17" r="1.5"/></svg></span>'
+      + '<span class="ts-tile-num">' + (idx+1) + '</span>'
+      + '<span class="ts-content-badge">' + sec.type + '</span>'
+      + '<span class="ts-tile-name">' + sec.name + '</span>'
+      + '<span class="ts-tile-actions">'
+      + '<button class="ts-tile-btn" title="Move up" onclick="tsMoveUp(' + idx + ')"><svg width="12" height="12" viewBox="0 0 32 32" fill="currentColor"><path d="M16 4L6 14l1.4 1.4L15 7.8V28h2V7.8l7.6 7.6L26 14z"/></svg></button>'
+      + '<button class="ts-tile-btn" title="Move down" onclick="tsMoveDown(' + idx + ')"><svg width="12" height="12" viewBox="0 0 32 32" fill="currentColor"><path d="M16 28l10-10-1.4-1.4L17 24.2V4h-2v20.2l-7.6-7.6L6 18z"/></svg></button>'
+      + '<button class="ts-tile-btn" title="Remove" onclick="tsRemoveTile(' + idx + ')"><svg width="12" height="12" viewBox="0 0 32 32" fill="currentColor"><path d="M17.41 16L24 9.41 22.59 8 16 14.59 9.41 8 8 9.41 14.59 16 8 22.59 9.41 24 16 17.41 22.59 24 24 22.59z"/></svg></button>'
+      + '</span>';
+    zone.appendChild(tile);
+  });
+  tsUpdateStatus();
+}
+
+function tsUpdateStatus() {
+  var el = document.getElementById('ts-status');
+  var n  = tsCanvasSections.length;
+  if (n === 0) {
+    el.textContent = 'No sections yet';
+    el.classList.remove('ready');
+  } else {
+    var nc = tsCanvasSections.filter(function(s){ return s.type==='content'; }).length;
+    el.textContent = 'Ready · ' + n + ' section' + (n!==1?'s':'') + ', ' + nc + ' content';
+    el.classList.add('ready');
+  }
+  tsCheckReady();
+  tsRenderSourceLists(document.getElementById('ts-search').value);
+  tsUpdatePreview();
+}
+
+// ── Live document preview ────────────────────────────────────
+var TS_SECTION_BLURBS = {
+  'Technical objectives':      'Describe the technical objectives of the R&D activities, including the specific scientific or technological knowledge sought during the period.',
+  'Base knowledge example':    'Outline the base level of knowledge that existed prior to the commencement of R&D activities, referencing publicly available information and industry standards.',
+  'Technological advancement': 'Explain how the activities go beyond the existing knowledge base and represent genuine attempts to advance scientific or technical knowledge.',
+  'Technological uncertainty': 'Identify the specific hypotheses and unknowns that could not be resolved by applying existing knowledge or standard practice.',
+  'Work done':                 'Summarise the experimental activities, iterations, and systematic investigation carried out to resolve the identified uncertainties.',
+  'Project background':        'Provide context for the R&D project including its business objectives, the problem being addressed, and its commercial application.',
+  'Base knowledge project':    'Describe the specific technical knowledge available at the project start, including prior art reviews and relevant literature.',
+  'Ineligible activities':     'List and explain activities excluded from the R&D claim, such as market research, routine testing, or commercial production.',
+  'Mandatory sections':        'Include all sections required under current ATO guidelines for a compliant R&D Tax Incentive submission.',
+  'Figure integration':        'Integrate supporting figures, diagrams, and technical illustrations that substantiate the experimental findings.',
+  'Normalisation':             'Apply data normalisation procedures to ensure consistency across datasets and comparability of experimental results.',
+  'Cross-example validation':  'Validate findings across multiple examples or projects to demonstrate generalisability and reproducibility of results.',
+  'Glossary generation':       'Define key technical terms, abbreviations, and domain-specific language used throughout the submission.',
+  'Visual placeholders':       'Insert placeholder markers for diagrams, charts, and figures to be populated during the final review stage.',
+  'Completion guide':          'Provide guidance notes for reviewers on completing, approving, and lodging the final submission document.',
+  'Word conversion':           'Convert the generated output to a formatted Word document ready for legal review and submission.'
+};
+// Sections per A4 page (prototype approximation)
+var TS_SECTIONS_PER_PAGE = 4;
+
+function tsUpdatePreview() {
+  var body = document.querySelector('.ts-preview-body');
+  if (!body) return;
+
+  // Remove all existing overflow pages (keep first .ts-paper)
+  var firstPaper = document.getElementById('ts-paper');
+  if (!firstPaper) return;
+
+  // Strip any pages added after the first
+  var toRemove = [];
+  var node = firstPaper.nextSibling;
+  while (node) { toRemove.push(node); node = node.nextSibling; }
+  toRemove.forEach(function(n){ n.parentNode.removeChild(n); });
+
+  var el = document.getElementById('ts-preview-sections');
+  if (!el) return;
+
+  if (tsCanvasSections.length === 0) {
+    el.innerHTML = '<div class="ts-paper-empty">Add sections to the canvas to see a live preview.</div>';
+    return;
+  }
+
+  // Split sections across pages
+  var pages = [];
+  for (var i = 0; i < tsCanvasSections.length; i += TS_SECTIONS_PER_PAGE) {
+    pages.push(tsCanvasSections.slice(i, i + TS_SECTIONS_PER_PAGE));
+  }
+
+  // Render first page into existing #ts-paper
+  el.innerHTML = pages[0].map(function(sec, idx) {
+    return tsSectionHTML(sec, idx);
+  }).join('');
+
+  // Render additional pages as new .ts-paper divs
+  for (var p = 1; p < pages.length; p++) {
+    // Page-break divider
+    var brk = document.createElement('div');
+    brk.className = 'ts-page-break';
+    body.appendChild(brk);
+
+    // New page
+    var page = document.createElement('div');
+    page.className = 'ts-paper';
+    var startIdx = p * TS_SECTIONS_PER_PAGE;
+    page.innerHTML = pages[p].map(function(sec, idx) {
+      return tsSectionHTML(sec, startIdx + idx);
+    }).join('');
+    body.appendChild(page);
+  }
+}
+
+function tsSectionHTML(sec, idx) {
+  var blurb = TS_SECTION_BLURBS[sec.name] || 'Content will be generated based on your connected project sources.';
+  return '<div class="ts-paper-section">'
+    + '<div class="ts-paper-sec-hdr">'
+    + '<span class="ts-paper-sec-num">' + (idx+1) + '.</span>'
+    + '<span class="ts-paper-sec-name">' + sec.name.toUpperCase() + '</span>'
+    + '</div>'
+    + '<div class="ts-paper-sec-body">' + blurb + '</div>'
+    + '</div>';
+}
+
+// ── Add / remove / reorder ───────────────────────────────────
+function tsAddToCanvas(name, type) {
+  if (tsCanvasSections.find(function(s){ return s.name===name; })) return;
+  tsCanvasSections.push({name:name, type:type});
+  tsRenderCanvas();
+}
+
+function tsRemoveTile(idx) {
+  tsCanvasSections.splice(idx, 1);
+  tsRenderCanvas();
+}
+
+function tsMoveUp(idx) {
+  if (idx === 0) return;
+  var tmp = tsCanvasSections[idx-1];
+  tsCanvasSections[idx-1] = tsCanvasSections[idx];
+  tsCanvasSections[idx]   = tmp;
+  tsRenderCanvas();
+}
+
+function tsMoveDown(idx) {
+  if (idx >= tsCanvasSections.length-1) return;
+  var tmp = tsCanvasSections[idx+1];
+  tsCanvasSections[idx+1] = tsCanvasSections[idx];
+  tsCanvasSections[idx]   = tmp;
+  tsRenderCanvas();
+}
+
+// ── Drag from source list ────────────────────────────────────
+function tsSrcDragStart(event, name) {
+  tsDraggingSource = name;
+  var row = event.currentTarget;
+  var type = row.getAttribute('data-type');
+  event.dataTransfer.setData('text/plain', name + '|' + type);
+  event.dataTransfer.effectAllowed = 'copy';
+  setTimeout(function(){ row.classList.add('dragging'); }, 0);
+}
+function tsSrcDragEnd(event) {
+  tsDraggingSource = null;
+  event.currentTarget.classList.remove('dragging');
+}
+
+// ── Drag over drop zone (from source list) ───────────────────
+function tsDragOver(event) {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  document.getElementById('ts-drop-zone').style.outline = '2px solid var(--border-interactive)';
+}
+function tsDragLeave(event) {
+  if (!document.getElementById('ts-drop-zone').contains(event.relatedTarget)) {
+    document.getElementById('ts-drop-zone').style.outline = '';
+  }
+}
+function tsDrop(event) {
+  event.preventDefault();
+  document.getElementById('ts-drop-zone').style.outline = '';
+  var data = event.dataTransfer.getData('text/plain');
+  if (!data) return;
+  var parts = data.split('|');
+  var name = parts[0], type = parts[1] || 'content';
+  tsAddToCanvas(name, type);
+}
+
+// ── Drag within canvas (reorder) ─────────────────────────────
+function tsCanvasDragStart(event, idx) {
+  tsDragCanvasIdx = idx;
+  event.dataTransfer.setData('text/plain', '__canvas__');
+  event.dataTransfer.effectAllowed = 'move';
+}
+function tsCanvasDragOver(event, idx) {
+  if (tsDragCanvasIdx === null || tsDragCanvasIdx === idx) return;
+  event.preventDefault();
+  event.currentTarget.classList.add('drag-over');
+}
+function tsCanvasDrop(event, idx) {
+  event.preventDefault();
+  event.stopPropagation();
+  event.currentTarget.classList.remove('drag-over');
+  if (tsDragCanvasIdx === null || tsDragCanvasIdx === idx) return;
+  var moved = tsCanvasSections.splice(tsDragCanvasIdx, 1)[0];
+  var insertAt = tsDragCanvasIdx < idx ? idx : idx;
+  tsCanvasSections.splice(insertAt, 0, moved);
+  tsDragCanvasIdx = null;
+  tsRenderCanvas();
+}
+
+// ── Ready check ──────────────────────────────────────────────
+function tsCheckReady() {
+  var name  = (document.getElementById('ts-wf-name')||{value:''}).value.trim();
+  var hasContent = tsCanvasSections.some(function(s){ return s.type==='content'; });
+  var ready = name.length > 0 && hasContent;
+  var btn   = document.getElementById('ts-create-btn');
+  if (btn) btn.classList.toggle('ready', ready);
+}
+
+// ── Build method selector ────────────────────────────────────
+function tsSetMethod(method) {
+  var isSections = method === 'sections';
+  // Toggle button active states
+  var btnSec = document.getElementById('ts-method-sections');
+  var btnTpl = document.getElementById('ts-method-template');
+  if (btnSec) {
+    btnSec.style.background = isSections ? 'var(--layer-03)' : 'transparent';
+    btnSec.style.color      = isSections ? 'var(--text-primary)' : 'var(--text-secondary)';
+  }
+  if (btnTpl) {
+    btnTpl.style.background = isSections ? 'transparent' : 'var(--layer-03)';
+    btnTpl.style.color      = isSections ? 'var(--text-secondary)' : 'var(--text-primary)';
+  }
+  // Show/hide instruction + canvas (sections) vs template upload
+  var instr    = document.getElementById('ts-instruction-sections');
+  var upload   = document.getElementById('ts-template-upload');
+  var controls = document.getElementById('ts-sections-controls');
+  var columns  = document.getElementById('ts-sections-columns');
+  if (instr)    instr.style.display    = isSections ? '' : 'none';
+  if (upload)   upload.style.display   = isSections ? 'none' : '';
+  if (controls) controls.style.display = isSections ? '' : 'none';
+  if (columns)  columns.style.display  = isSections ? '' : 'none';
+}
+
+// ── Template file helpers ────────────────────────────────────
+function tsHandleTemplateFile(input) {
+  var file = input.files && input.files[0];
+  var nameWrap  = document.getElementById('ts-template-file-name');
+  var nameLabel = document.getElementById('ts-template-file-label');
+  if (file && nameWrap && nameLabel) {
+    nameLabel.textContent = file.name;
+    nameWrap.style.display = 'flex';
+  }
+  tsCheckReady();
+}
+
+function tsClearTemplateFile() {
+  var input    = document.getElementById('ts-template-file');
+  var nameWrap = document.getElementById('ts-template-file-name');
+  if (input)    input.value = '';
+  if (nameWrap) nameWrap.style.display = 'none';
+  tsCheckReady();
+}
+
+// ── Create workflow ──────────────────────────────────────────
+function tsCreateWorkflow() {
+  var btn = document.getElementById('ts-create-btn');
+  if (!btn || !btn.classList.contains('ready')) return;
+  var name = document.getElementById('ts-wf-name').value.trim();
+  tsClose();
+  // Stub: show the Your Workflows card with new name (prototype feedback)
+  alert('Workflow "' + name + '" created with ' + tsCanvasSections.length + ' sections.');
+}
+</script>
+</body>
+</html>

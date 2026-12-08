@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蝶舞灵动 - 手势互动体验</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js 3D Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- MediaPipe Hands & Camera Utils Global Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0f17;
+            color: #f3f4f6;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Video background framing to keep natural aspect ratio without stretching */
+        #video-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 0;
+            background: #050508;
+        }
+
+        #webcam-video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror camera for natural interaction */
+            filter: brightness(0.7) contrast(1.1);
+            transition: filter 0.3s ease;
+        }
+
+        #three-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism UI components */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .pulse-glow {
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(236, 72, 153, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); }
+        }
+
+        /* Custom scrollbar for control drawers */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- Video background element -->
+    <div id="video-container">
+        <video id="webcam-video" autoplay playsinline muted></video>
+    </div>
+
+    <!-- 3D Three.js Overlay Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Main Interactive HUD Container -->
+    <div class="relative z-20 flex flex-col justify-between h-full p-6 pointer-events-none">
+        
+        <!-- Header & Status Bar -->
+        <div class="flex items-center justify-between w-full max-w-5xl mx-auto pointer-events-auto">
+            <div class="glass-panel px-5 py-3 rounded-2xl flex items-center gap-3 border-l-4 border-pink-500">
+                <div class="w-3 h-3 rounded-full bg-pink-500 animate-ping"></div>
+                <div>
+                    <h1 class="text-base font-semibold tracking-wide bg-gradient-to-r from-pink-400 to-sky-400 bg-clip-text text-transparent">
+                        蝶舞灵动 · Butterfly Magic
+                    </h1>
+                    <p class="text-xs text-gray-400" id="status-text">初始化准备中...</p>
+                </div>
+            </div>
+
+            <!-- Gesture Status Badges -->
+            <div id="hand-status-badges" class="hidden md:flex gap-3">
+                <div id="hand-badge-0" class="glass-panel px-4 py-2 rounded-xl text-xs flex items-center gap-2 opacity-50 transition-all duration-300">
+                    <i class="fa-solid fa-hand text-pink-400"></i>
+                    <span>左手: 未检测</span>
+                </div>
+                <div id="hand-badge-1" class="glass-panel px-4 py-2 rounded-xl text-xs flex items-center gap-2 opacity-50 transition-all duration-300">
+                    <i class="fa-solid fa-hand text-sky-400"></i>
+                    <span>右手: 未检测</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Overlay / Welcome Card -->
+        <div id="start-overlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md pointer-events-auto transition-opacity duration-500">
+            <div class="glass-panel max-w-md w-full p-8 rounded-3xl text-center pulse-glow border border-pink-500/30">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-pink-500 to-sky-400 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles text-2xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">手势蝶舞魔法</h2>
+                <p class="text-sm text-gray-300 mb-6 leading-relaxed">
+                    开启摄像头体验灵动与艺术的碰撞。<br>
+                    <span class="text-pink-300 font-medium">张开双手</span>：粉/蓝双色渐变线条蝴蝶飞涌围绕；<br>
+                    <span class="text-sky-300 font-medium">握紧拳头</span>：蝴蝶聚拢随手而动，伴有空灵音效。
+                </p>
+                
+                <button id="btn-start" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 text-white font-semibold shadow-lg hover:shadow-pink-500/25 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>开启摄像头与音效</span>
+                </button>
+                <p class="text-xs text-gray-400 mt-4">所有摄像头画面仅在本地计算处理，不上传服务器</p>
+            </div>
+        </div>
+
+        <!-- Bottom Control Bar -->
+        <div class="w-full max-w-md mx-auto pointer-events-auto flex items-center justify-center gap-3 glass-panel p-2 rounded-2xl">
+            <button id="btn-toggle-audio" class="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 text-xs text-gray-200 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-volume-high text-pink-400" id="audio-icon"></i>
+                <span id="audio-label">音频: 开启</span>
+            </button>
+            <button id="btn-toggle-mirror" class="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 text-xs text-gray-200 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-arrows-rotate text-sky-400"></i>
+                <span>镜像翻转</span>
+            </button>
+            <button id="btn-reset-camera" class="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 text-xs text-gray-200 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-expand text-yellow-400"></i>
+                <span>重置视口</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration Constants
+        const BUTTERFLY_COUNT_PER_HAND = 32;
+        const AMBIENT_BUTTERFLY_COUNT = 16;
+        
+        // Two custom papercut graphic design presets based on reference image
+        const BUTTERFLY_TYPES = [
+            {
+                name: 'Yellow Flame Papercut',
+                type: 0,
+                baseColor: '#DCE832', // Chartreuse / Lime Yellow
+                patternColor: '#FFF43D', // Bright Yellow
+                tailColor: '#DCE832',
+                antennaColor: '#1A1A1A'
+            },
+            {
+                name: 'Blue Eye-Spot Papercut',
+                type: 1,
+                baseColor: '#2B57D8', // Cobalt Blue
+                patternColor: '#EDE833', // Bright Yellow Accent
+                pupilColor: '#121212',
+                tailColor: '#2B57D8',
+                antennaColor: '#1A1A1A'
+            }
+        ];
+
+        // System State
+        let videoElement, canvasElement;
+        let scene, camera, renderer;
+        let handsDetector, cameraUtils;
+        let audioCtx, masterGain, flutterSynth, chimeSynth;
+        let isAudioEnabled = true;
+        let isMirrored = true;
+        let isCameraRunning = false;
+
+        // Butterfly and Hand tracking data
+        let butterflies = [];
+        let trackedHands = [
+            { active: false, x: 0, y: 0, z: 0, isOpen: false, openFactor: 0 },
+            { active: false, x: 0, y: 0, z: 0, isOpen: false, openFactor: 0 }
+        ];
+
+        function initAudio() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                
+                masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                masterGain.connect(audioCtx.destination);
+
+                // Filtered pink noise flutter sound (wing flaps)
+                const bufferSize = audioCtx.sampleRate * 2;
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    let white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                    output[i] *= 0.11;
+                    b6 = white * 0.115926;
+                }
+
+                flutterSynth = {
+                    node: audioCtx.createBufferSource(),
+                    filter: audioCtx.createBiquadFilter(),
+                    gain: audioCtx.createGain()
+                };
+
+                flutterSynth.node.buffer = noiseBuffer;
+                flutterSynth.node.loop = true;
+
+                flutterSynth.filter.type = 'bandpass';
+                flutterSynth.filter.frequency.setValueAtTime(400, audioCtx.currentTime);
+                flutterSynth.filter.Q.setValueAtTime(3.0, audioCtx.currentTime);
+
+                flutterSynth.gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+
+                flutterSynth.node.connect(flutterSynth.filter);
+                flutterSynth.filter.connect(flutterSynth.gain);
+                flutterSynth.gain.connect(masterGain);
+
+                flutterSynth.node.start();
+
+                console.log("Web Audio initialized successfully.");
+            } catch (e) {
+                console.warn("Audio Context setup failed:", e);
+            }
+        }
+
+        // Trigger gentle magical chime tone on hand state transitions
+        function playChimeSound(freq = 523.25, type = 'sine') {
+            if (!audioCtx || !isAudioEnabled || audioCtx.state !== 'running') return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.4);
+
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.6);
+        }
+
+        function createPapercutWingTexture(type, isUpper) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            const preset = BUTTERFLY_TYPES[type];
+
+            ctx.clearRect(0, 0, 256, 256);
+
+            if (type === 0) {
+                // === TYPE 0: Yellow Graphic Butterfly ===
+                if (isUpper) {
+                    // Upper Wing: Yellow Base
+                    ctx.fillStyle = preset.baseColor;
+                    ctx.beginPath();
+                    ctx.moveTo(10, 240);
+                    ctx.bezierCurveTo(20, 100, 80, 20, 230, 20);
+                    ctx.bezierCurveTo(250, 80, 240, 160, 200, 220);
+                    ctx.bezierCurveTo(150, 250, 60, 250, 10, 240);
+                    ctx.fill();
+
+                    // Pattern: Inner Flame / Chevron shapes + Outer Dot
+                    ctx.fillStyle = preset.patternColor;
+                    
+                    // Flame 1
+                    ctx.beginPath();
+                    ctx.moveTo(70, 190);
+                    ctx.quadraticCurveTo(100, 130, 150, 110);
+                    ctx.quadraticCurveTo(120, 160, 70, 190);
+                    ctx.fill();
+
+                    // Flame 2
+                    ctx.beginPath();
+                    ctx.moveTo(110, 160);
+                    ctx.quadraticCurveTo(140, 90, 190, 70);
+                    ctx.quadraticCurveTo(160, 120, 110, 160);
+                    ctx.fill();
+
+                    // Small circle near outer tip
+                    ctx.beginPath();
+                    ctx.arc(205, 55, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Lower Wing: Leaf/Spade shape
+                    ctx.fillStyle = preset.baseColor;
+                    ctx.beginPath();
+                    ctx.moveTo(200, 15);
+                    ctx.bezierCurveTo(240, 60, 250, 150, 160, 220);
+                    ctx.bezierCurveTo(80, 240, 20, 180, 20, 100);
+                    ctx.bezierCurveTo(20, 30, 100, 15, 200, 15);
+                    ctx.fill();
+
+                    // Pattern: Central Diamond
+                    ctx.fillStyle = preset.patternColor;
+                    ctx.beginPath();
+                    ctx.moveTo(135, 60);
+                    ctx.lineTo(175, 115);
+                    ctx.lineTo(135, 170);
+                    ctx.lineTo(95, 115);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            } else {
+                // === TYPE 1: Blue Graphic Butterfly ===
+                if (isUpper) {
+                    // Upper Wing: Blue Base flared trapezoid
+                    ctx.fillStyle = preset.baseColor;
+                    ctx.beginPath();
+                    ctx.moveTo(10, 230);
+                    ctx.bezierCurveTo(15, 120, 40, 30, 220, 10);
+                    ctx.bezierCurveTo(250, 30, 250, 120, 220, 180);
+                    ctx.bezierCurveTo(170, 230, 80, 250, 10, 230);
+                    ctx.fill();
+
+                    // Pattern: Distinct 3-lobed yellow bubble cloud
+                    ctx.fillStyle = preset.patternColor;
+                    
+                    // Connected bubble dots
+                    const drawBubble = (cx, cy, r) => {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        ctx.fill();
+                    };
+
+                    drawBubble(75, 155, 22);
+                    drawBubble(115, 135, 25);
+                    drawBubble(160, 110, 28);
+                    drawBubble(200, 90, 20);
+
+                    // Connecting fill between bubbles
+                    ctx.beginPath();
+                    ctx.moveTo(60, 160);
+                    ctx.lineTo(205, 80);
+                    ctx.lineWidth = 32;
+                    ctx.strokeStyle = preset.patternColor;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                } else {
+                    // Lower Wing: Blue teardrop shape
+                    ctx.fillStyle = preset.baseColor;
+                    ctx.beginPath();
+                    ctx.moveTo(210, 15);
+                    ctx.bezierCurveTo(250, 80, 230, 190, 140, 240);
+                    ctx.bezierCurveTo(70, 240, 30, 180, 40, 100);
+                    ctx.bezierCurveTo(50, 30, 130, 15, 210, 15);
+                    ctx.fill();
+
+                    // Pattern: Eye-spot (Yellow Ring + Dark Pupil)
+                    ctx.fillStyle = preset.patternColor;
+                    ctx.beginPath();
+                    ctx.arc(135, 130, 35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Dark pupil
+                    ctx.fillStyle = preset.pupilColor;
+                    ctx.beginPath();
+                    ctx.arc(135, 130, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        function createButterflyMesh(presetIndex) {
+            const preset = BUTTERFLY_TYPES[presetIndex];
+            const butterflyGroup = new THREE.Group();
+
+            // Create wing shape geometries matching exact reference outlines
+            const upperTexture = createPapercutWingTexture(presetIndex, true);
+            const lowerTexture = createPapercutWingTexture(presetIndex, false);
+
+            const upperMat = new THREE.MeshBasicMaterial({
+                map: upperTexture,
+                side: THREE.DoubleSide,
+                transparent: true,
+                alphaTest: 0.05
+            });
+
+            const lowerMat = new THREE.MeshBasicMaterial({
+                map: lowerTexture,
+                side: THREE.DoubleSide,
+                transparent: true,
+                alphaTest: 0.05
+            });
+
+            // Plane dimensions for wings
+            const upperGeom = new THREE.PlaneGeometry(1.6, 1.4);
+            upperGeom.translate(0.7, 0.6, 0);
+
+            const lowerGeom = new THREE.PlaneGeometry(1.4, 1.3);
+            lowerGeom.translate(0.5, -0.5, 0);
+
+            const buildWingPair = (isRight) => {
+                const wingGroup = new THREE.Group();
+                
+                const upperMesh = new THREE.Mesh(upperGeom, upperMat);
+                const lowerMesh = new THREE.Mesh(lowerGeom, lowerMat);
+
+                wingGroup.add(upperMesh);
+                wingGroup.add(lowerMesh);
+
+                if (isRight) {
+                    wingGroup.scale.set(-1, 1, 1);
+                }
+                return wingGroup;
+            };
+
+            const leftWing = buildWingPair(false);
+            const rightWing = buildWingPair(true);
+
+            // === Prominent V-Shaped Antennae (Thick Black Lines as seen in reference) ===
+            const antennaeGroup = new THREE.Group();
+            const antennaMat = new THREE.LineBasicMaterial({
+                color: 0x111111,
+                linewidth: 5
+            });
+
+            // Left Antenna
+            const leftAntGeom = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0.2, 0),
+                new THREE.Vector3(-0.6, 1.5, 0.1)
+            ]);
+            const leftAnt = new THREE.Line(leftAntGeom, antennaMat);
+
+            // Right Antenna
+            const rightAntGeom = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0.2, 0),
+                new THREE.Vector3(0.6, 1.5, 0.1)
+            ]);
+            const rightAnt = new THREE.Line(rightAntGeom, antennaMat);
+
+            antennaeGroup.add(leftAnt);
+            antennaeGroup.add(rightAnt);
+
+            // === Straight Tail Extension (Protruding from lower wing center) ===
+            const tailColor = preset.type === 0 ? 0xDCE832 : 0x2B57D8;
+            const tailMat = new THREE.LineBasicMaterial({
+                color: tailColor,
+                linewidth: 4
+            });
+            const tailGeom = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, -0.2, 0),
+                new THREE.Vector3(0, -1.2, 0)
+            ]);
+            const tailLine = new THREE.Line(tailGeom, tailMat);
+
+            butterflyGroup.add(leftWing);
+            butterflyGroup.add(rightWing);
+            butterflyGroup.add(antennaeGroup);
+            butterflyGroup.add(tailLine);
+
+            // Scale butterfly
+            const scale = (0.35 + Math.random() * 0.12) * 0.75;
+            butterflyGroup.scale.set(scale, scale, scale);
+
+            return {
+                group: butterflyGroup,
+                leftWing: leftWing,
+                rightWing: rightWing,
+                flapSpeed: 9 + Math.random() * 7,
+                flapPhase: Math.random() * Math.PI * 2,
+                preset: preset
+            };
+        }
+
+        function initThreeScene() {
+            canvasElement = document.getElementById('three-canvas');
+            
+            scene = new THREE.Scene();
+
+            // Perspective camera matching screen aspect ratio
+            const aspect = window.innerWidth / window.innerHeight;
+            camera = new THREE.PerspectiveCamera(50, aspect, 0.1, 1000);
+            camera.position.set(0, 0, 10);
+
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvasElement,
+                alpha: true,
+                antialias: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Ambient lighting for crisp artwork visibility
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+            scene.add(ambientLight);
+
+            // Instantiate butterflies in balanced yellow and blue papercut designs
+            const totalButterflies = BUTTERFLY_COUNT_PER_HAND * 2 + AMBIENT_BUTTERFLY_COUNT;
+
+            for (let i = 0; i < totalButterflies; i++) {
+                const presetIndex = i % BUTTERFLY_TYPES.length;
+                const bFly = createButterflyMesh(presetIndex);
+
+                // Initial random positions floating around center
+                bFly.position = new THREE.Vector3(
+                    (Math.random() - 0.5) * 12,
+                    (Math.random() - 0.5) * 8,
+                    (Math.random() - 0.5) * 4
+                );
+                bFly.velocity = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.05,
+                    (Math.random() - 0.5) * 0.05,
+                    (Math.random() - 0.5) * 0.05
+                );
+                bFly.targetHandIndex = i % 2; // Assign half to left hand, half to right
+                bFly.orbitAngle = Math.random() * Math.PI * 2;
+                bFly.orbitRadius = 1.0 + Math.random() * 2.5;
+
+                bFly.group.position.copy(bFly.position);
+                scene.add(bFly.group);
+                butterflies.push(bFly);
+            }
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function initMediaPipe() {
+            videoElement = document.getElementById('webcam-video');
+
+            // Initialize MediaPipe Hands class from window global
+            handsDetector = new Hands({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+            });
+
+            handsDetector.setOptions({
+                maxNumHands: 2,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.6,
+                minTrackingConfidence: 0.6
+            });
+
+            handsDetector.onResults(onHandResults);
+
+            // Use MediaPipe Camera utility to stream video feed directly
+            cameraUtils = new Camera(videoElement, {
+                onFrame: async () => {
+                    if (isCameraRunning) {
+                        await handsDetector.send({ image: videoElement });
+                    }
+                },
+                width: 1280,
+                height: 720
+            });
+        }
+
+        function onHandResults(results) {
+            const statusText = document.getElementById('status-text');
+
+            // Reset hand status
+            trackedHands[0].active = false;
+            trackedHands[1].active = false;
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                statusText.innerText = `检测到 ${results.multiHandLandmarks.length} 只手掌 | 灵动交互中`;
+
+                for (let i = 0; i < results.multiHandLandmarks.length; i++) {
+                    const landmarks = results.multiHandLandmarks[i];
+                    const handIndex = i < 2 ? i : 1;
+                    const handState = trackedHands[handIndex];
+                    handState.active = true;
+
+                    // Compute palm center (average of key palm points: Wrist 0, Index MCP 5, Middle MCP 9, Pinky MCP 17)
+                    const palmX = (landmarks[0].x + landmarks[5].x + landmarks[9].x + landmarks[17].x) / 4;
+                    const palmY = (landmarks[0].y + landmarks[5].y + landmarks[9].y + landmarks[17].y) / 4;
+                    const palmZ = (landmarks[0].z + landmarks[5].z + landmarks[9].z + landmarks[17].z) / 4;
+
+                    // Convert MediaPipe normalized [0..1] coordinates to Three.js 3D space
+                    // Mirroring horizontal X if video is mirrored
+                    const normX = isMirrored ? (1 - palmX) : palmX;
+                    const screenX = (normX * 2) - 1;
+                    const screenY = -(palmY * 2) + 1;
+
+                    // Unproject to 3D world space at depth Z=0
+                    const vector = new THREE.Vector3(screenX, screenY, 0.5);
+                    vector.unproject(camera);
+                    const dir = vector.sub(camera.position).normalize();
+                    const distance = -camera.position.z / dir.z;
+                    const worldPos = camera.position.clone().add(dir.multiplyScalar(distance));
+
+                    handState.x = worldPos.x;
+                    handState.y = worldPos.y;
+                    handState.z = worldPos.z + (palmZ * -5);
+
+                    // Gesture recognition: Measure average distance from palm center to finger tips vs joints
+                    const wrist = landmarks[0];
+                    const fingerTips = [4, 8, 12, 16, 20]; // Thumb, Index, Middle, Ring, Pinky tips
+                    const fingerMCPs = [2, 5, 9, 13, 17];
+
+                    let avgTipDist = 0;
+                    let avgMCPDist = 0;
+
+                    for (let j = 0; j < 5; j++) {
+                        const tip = landmarks[fingerTips[j]];
+                        const mcp = landmarks[fingerMCPs[j]];
+
+                        avgTipDist += Math.hypot(tip.x - wrist.x, tip.y - wrist.y, tip.z - wrist.z);
+                        avgMCPDist += Math.hypot(mcp.x - wrist.x, mcp.y - wrist.y, mcp.z - wrist.z);
+                    }
+
+                    // Ratio determines if fingers are extended (Open) or folded (Fist)
+                    const openRatio = avgTipDist / (avgMCPDist || 1);
+                    const isOpen = openRatio > 1.65;
+                    
+                    // Smooth continuous factor [0 = Tight Fist, 1 = Wide Open]
+                    const targetFactor = Math.min(Math.max((openRatio - 1.1) / 0.8, 0), 1);
+                    handState.openFactor += (targetFactor - handState.openFactor) * 0.2;
+
+                    // Sound effect on transition
+                    if (isOpen !== handState.isOpen) {
+                        handState.isOpen = isOpen;
+                        if (isOpen) {
+                            playChimeSound(659.25, 'triangle'); // High chime for open hand
+                        } else {
+                            playChimeSound(329.63, 'sine'); // Soft lower tone for fist
+                        }
+                    }
+
+                    // Update UI Badges
+                    const badge = document.getElementById(`hand-badge-${handIndex}`);
+                    if (badge) {
+                        badge.classList.remove('opacity-50');
+                        badge.classList.add('opacity-100');
+                        const label = badge.querySelector('span');
+                        const icon = badge.querySelector('i');
+
+                        if (isOpen) {
+                            label.innerText = `手掌 ${handIndex + 1}: 张开 🖐️`;
+                            label.className = "text-pink-400 font-medium";
+                            icon.className = "fa-solid fa-hand-spock text-pink-400";
+                        } else {
+                            label.innerText = `手掌 ${handIndex + 1}: 握拳 ✊`;
+                            label.className = "text-sky-400 font-medium";
+                            icon.className = "fa-solid fa-hand-back-fist text-sky-400";
+                        }
+                    }
+                }
+            } else {
+                statusText.innerText = "请在摄像头前伸手进行互动...";
+                document.getElementById('hand-badge-0').classList.add('opacity-50');
+                document.getElementById('hand-badge-1').classList.add('opacity-50');
+            }
+        }
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const elapsedTime = clock.getElapsedTime();
+
+            let totalHandOpenness = 0;
+            let activeHandCount = 0;
+
+            // Update each butterfly position and wing flap
+            butterflies.forEach((bFly, idx) => {
+                const handIndex = bFly.targetHandIndex;
+                const hand = trackedHands[handIndex];
+
+                let targetPos = new THREE.Vector3();
+                let speedMultiplier = 1.0;
+
+                if (hand && hand.active) {
+                    activeHandCount++;
+                    totalHandOpenness += hand.openFactor;
+
+                    // Orbit angle progression
+                    bFly.orbitAngle += delta * (0.8 + hand.openFactor * 1.5);
+
+                    if (hand.openFactor > 0.4) {
+                        // === OPEN HAND GESTURE: Spread out & dance in wider orbits ===
+                        const spreadRadius = 2.0 + hand.openFactor * 3.5;
+                        const heightOffset = Math.sin(elapsedTime * 2 + idx) * 1.2;
+
+                        targetPos.set(
+                            hand.x + Math.cos(bFly.orbitAngle + idx) * spreadRadius,
+                            hand.y + Math.sin(bFly.orbitAngle * 0.8 + idx) * spreadRadius + heightOffset,
+                            hand.z + Math.sin(bFly.orbitAngle * 1.2) * (spreadRadius * 0.5)
+                        );
+
+                        // Faster wing flap speed for joyful flying
+                        speedMultiplier = 1.8 + hand.openFactor * 1.2;
+
+                    } else {
+                        // === FIST GESTURE: Gather around fist loosely ===
+                        const gatherRadius = 0.6 + Math.sin(elapsedTime * 3 + idx) * 0.3;
+
+                        targetPos.set(
+                            hand.x + Math.cos(bFly.orbitAngle * 1.5 + idx) * gatherRadius,
+                            hand.y + Math.sin(bFly.orbitAngle * 1.5 + idx) * gatherRadius,
+                            hand.z + Math.cos(elapsedTime * 2 + idx) * 0.4
+                        );
+
+                        // Gentle calm wing flap speed
+                        speedMultiplier = 0.7;
+                    }
+
+                } else {
+                    // === NO HAND DETECTED: Ambient floating across screen ===
+                    targetPos.set(
+                        Math.sin(elapsedTime * 0.5 + idx) * 6,
+                        Math.cos(elapsedTime * 0.3 + idx) * 3.5,
+                        Math.sin(elapsedTime * 0.4 + idx) * 2
+                    );
+                    speedMultiplier = 0.8;
+                }
+
+                // Smooth attraction movement toward target position (Lerp)
+                const lerpFactor = hand && hand.active ? (hand.openFactor > 0.4 ? 0.05 : 0.08) : 0.02;
+                bFly.position.lerp(targetPos, lerpFactor);
+
+                // Add delicate organic noise movement
+                bFly.position.x += Math.sin(elapsedTime * 4 + idx) * 0.015;
+                bFly.position.y += Math.cos(elapsedTime * 3 + idx) * 0.015;
+
+                // Rotate butterfly to face its flight direction
+                const moveDirection = targetPos.clone().sub(bFly.position);
+                if (moveDirection.lengthSq() > 0.001) {
+                    const angleY = Math.atan2(moveDirection.x, moveDirection.z);
+                    const angleX = Math.atan2(moveDirection.y, Math.hypot(moveDirection.x, moveDirection.z));
+                    bFly.group.rotation.y += (angleY - bFly.group.rotation.y) * 0.1;
+                    bFly.group.rotation.x += (angleX - bFly.group.rotation.x) * 0.1;
+                }
+
+                // Wing flapping animation hinged at central Y-axis
+                const currentFlapSpeed = bFly.flapSpeed * speedMultiplier;
+                const flapAngle = Math.sin(elapsedTime * currentFlapSpeed + bFly.flapPhase) * 0.75;
+
+                bFly.leftWing.rotation.y = flapAngle;
+                bFly.rightWing.rotation.y = -flapAngle;
+
+                // Sync 3D object transformation
+                bFly.group.position.copy(bFly.position);
+            });
+
+            // Dynamically modulate audio filter & flutter volume based on hand activity
+            if (flutterSynth && isAudioEnabled) {
+                const targetVolume = activeHandCount > 0 ? 0.04 + (totalHandOpenness / activeHandCount) * 0.08 : 0.01;
+                const targetFreq = activeHandCount > 0 ? 300 + (totalHandOpenness / activeHandCount) * 600 : 250;
+
+                flutterSynth.gain.gain.setTargetAtTime(targetVolume, audioCtx.currentTime, 0.1);
+                flutterSynth.filter.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.1);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function bindUIEvents() {
+            const btnStart = document.getElementById('btn-start');
+            const startOverlay = document.getElementById('start-overlay');
+            const btnAudio = document.getElementById('btn-toggle-audio');
+            const btnMirror = document.getElementById('btn-toggle-mirror');
+            const btnReset = document.getElementById('btn-reset-camera');
+            const videoElem = document.getElementById('webcam-video');
+
+            // Start Button Click Handler
+            btnStart.addEventListener('click', async () => {
+                startOverlay.classList.add('opacity-0');
+                setTimeout(() => startOverlay.classList.add('hidden'), 500);
+
+                initAudio();
+
+                try {
+                    isCameraRunning = true;
+                    await cameraUtils.start();
+                    document.getElementById('status-text').innerText = "摄像头启动成功，伸出手掌体验吧";
+                } catch (err) {
+                    console.error("Camera access error:", err);
+                    document.getElementById('status-text').innerText = "无法打开摄像头，请检查权限设置";
+                }
+            });
+
+            // Toggle Audio Mute
+            btnAudio.addEventListener('click', () => {
+                isAudioEnabled = !isAudioEnabled;
+                const audioIcon = document.getElementById('audio-icon');
+                const audioLabel = document.getElementById('audio-label');
+
+                if (isAudioEnabled) {
+                    audioIcon.className = "fa-solid fa-volume-high text-pink-400";
+                    audioLabel.innerText = "音频: 开启";
+                    if (masterGain && audioCtx) masterGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                } else {
+                    audioIcon.className = "fa-solid fa-volume-xmark text-gray-400";
+                    audioLabel.innerText = "音频: 静音";
+                    if (masterGain && audioCtx) masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                }
+            });
+
+            // Toggle Camera Mirroring
+            btnMirror.addEventListener('click', () => {
+                isMirrored = !isMirrored;
+                videoElem.style.transform = isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+            });
+
+            // Reset Camera & Viewport
+            btnReset.addEventListener('click', () => {
+                onWindowResize();
+            });
+        }
+
+        window.onload = function () {
+            initThreeScene();
+            initMediaPipe();
+            bindUIEvents();
+            animate();
+        };
+    </script>
+</body>
+</html>

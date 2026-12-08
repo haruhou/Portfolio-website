@@ -1,0 +1,1451 @@
+@use "@carbon/react";
+@use "@carbon/react/scss/breakpoint" as breakpoint;
+@use "@carbon/react/scss/spacing" as spacing;
+@use "@carbon/react/scss/theme" as theme;
+@use "@carbon/react/scss/themes" as themes;
+@use "@carbon/react/scss/type" as type;
+@use "@carbon/react/scss/motion" as motion;
+
+// Page gutter shared by the page header.
+$page-gutter: spacing.$spacing-07;
+
+// Content area (table and empty state): 16px to the left, 32px to the right.
+$content-gutter-start: spacing.$spacing-05;
+$content-gutter-end: spacing.$spacing-07;
+
+// Wide tearsheet spec values (size guide).
+$tearsheet-offset-top: 88px;
+$tearsheet-max-width: 1232px;
+
+.concert-theme {
+  min-block-size: 100dvh;
+  background: theme.$background;
+  color: theme.$text-primary;
+}
+
+.cds--header {
+  @include theme.theme(themes.$g100);
+  border-block-end-color: theme.$border-subtle-01;
+}
+
+.cds--header__name {
+  min-inline-size: auto;
+  padding-inline-end: spacing.$spacing-07;
+}
+
+.cds--header__nav::before {
+  background: theme.$border-subtle-01;
+}
+
+.cds--header__menu-item {
+  padding-inline: spacing.$spacing-05;
+}
+
+.cds--header__action {
+  inline-size: spacing.$spacing-09;
+}
+
+.cds--header__global .cds--header__action:first-child {
+  inline-size: auto;
+  padding-inline: spacing.$spacing-05;
+}
+
+.instance-label {
+  @include type.type-style("body-compact-01");
+  color: theme.$text-secondary;
+  white-space: nowrap;
+}
+
+.avatar {
+  @include type.type-style("label-01");
+  display: grid;
+  inline-size: spacing.$spacing-07;
+  block-size: spacing.$spacing-07;
+  place-items: center;
+  border-radius: 50%;
+  background: theme.$background-inverse;
+  color: theme.$text-inverse;
+}
+
+.concert-rail.cds--side-nav,
+.concert-rail.cds--side-nav:hover,
+.concert-rail.cds--side-nav.cds--side-nav--expanded {
+  @include theme.theme(themes.$g100);
+  inset-block-start: spacing.$spacing-09;
+  inline-size: spacing.$spacing-09;
+  min-inline-size: spacing.$spacing-09;
+  max-inline-size: spacing.$spacing-09;
+  block-size: calc(100dvh - #{spacing.$spacing-09});
+  overflow: visible;
+  border-inline-end: none;
+  background: theme.$background;
+  transform: none;
+}
+
+.concert-rail .cds--side-nav__navigation,
+.concert-rail .cds--side-nav__items {
+  overflow: visible;
+}
+
+.concert-rail .cds--side-nav__items {
+  padding-block: spacing.$spacing-05;
+  padding-inline: 0;
+}
+
+.rail-item {
+  display: flex;
+  block-size: spacing.$spacing-07;
+  align-items: center;
+  justify-content: center;
+  inline-size: spacing.$spacing-09;
+}
+
+.rail-item .cds--btn--icon-only,
+.rail-item .cds--popover-container {
+  inline-size: spacing.$spacing-09;
+  block-size: spacing.$spacing-07;
+}
+
+.rail-item .cds--btn--icon-only {
+  min-block-size: spacing.$spacing-07;
+  padding: 0;
+  justify-content: center;
+  color: theme.$icon-secondary;
+}
+
+.rail-item .cds--btn--icon-only svg {
+  fill: theme.$icon-secondary;
+}
+
+.rail-item .cds--btn--icon-only:hover {
+  background: theme.$layer-01;
+}
+
+.concert-rail .cds--side-nav__divider {
+  margin-block: 0;
+  margin-inline: spacing.$spacing-05;
+  inline-size: spacing.$spacing-05;
+  border-block-start: 1px solid theme.$border-subtle-01;
+  background: transparent;
+}
+
+.cds--popover--open > .rail-menu.cds--popover-content {
+  display: flex;
+}
+
+.rail-menu.cds--popover-content {
+  @include theme.theme(themes.$g100);
+  min-inline-size: 10rem;
+  flex-direction: column;
+  padding-block-end: spacing.$spacing-03;
+  background: theme.$layer-01;
+}
+
+.rail-menu-label {
+  @include type.type-style("label-01");
+  padding: spacing.$spacing-05 spacing.$spacing-05 spacing.$spacing-03;
+  border-block-end: 1px solid theme.$border-subtle-01;
+  color: theme.$text-helper;
+}
+
+.rail-menu-item.cds--btn {
+  inline-size: 100%;
+  max-inline-size: none;
+  min-block-size: spacing.$spacing-07;
+  justify-content: flex-start;
+  padding-inline: spacing.$spacing-05;
+  color: theme.$text-secondary;
+}
+
+.rail-menu-item.cds--btn:hover {
+  background: theme.$layer-hover-01;
+}
+
+.rail-footer {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  display: flex;
+  block-size: spacing.$spacing-07;
+  align-items: center;
+  justify-content: center;
+  border-block-start: 1px solid theme.$border-subtle-01;
+}
+
+.rail-footer .cds--btn--icon-only {
+  inline-size: spacing.$spacing-09;
+  block-size: spacing.$spacing-07;
+  min-block-size: spacing.$spacing-07;
+  padding: 0;
+  justify-content: center;
+}
+
+.rail-footer .cds--btn--icon-only svg {
+  fill: theme.$icon-secondary;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Dev tools chrome (Dev notes, Inspect, Layout). Deliberately not Carbon: magenta pills, rounded
+// light panels and mono type, so the tools stand out from the prototype they describe.
+// ---------------------------------------------------------------------------------------------
+$dt-accent: #ff3d81;
+$dt-on: #ffe14d;
+$dt-ink: #161616;
+
+.dt-pill {
+  @include type.font-family("mono");
+  display: inline-flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+  block-size: spacing.$spacing-07;
+  padding-inline: spacing.$spacing-05;
+  border: 2px solid $dt-ink;
+  border-radius: 999px;
+  background: $dt-accent;
+  color: $dt-ink;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform motion.$duration-fast-01 motion.$standard-easing;
+
+  &:hover {
+    background: color-mix(in srgb, $dt-accent 80%, #fff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+.dt-pill--on,
+.dt-pill--on:hover {
+  background: $dt-on;
+}
+
+// Bottom-center dock, like a Figma toolbar. Each tool is a slot holding its button and, when open,
+// its panel directly above the button.
+.dt-dock {
+  position: fixed;
+  z-index: 10006;
+  inset-block-end: spacing.$spacing-05;
+  inset-inline: 0;
+  display: flex;
+  gap: spacing.$spacing-03;
+  inline-size: max-content;
+  margin-inline: auto;
+  padding: spacing.$spacing-02;
+  border: 2px solid $dt-accent;
+  border-radius: 999px;
+  background: $dt-ink;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 60%);
+}
+
+.dt-slot {
+  position: relative;
+  display: flex;
+}
+
+.dt-panel,
+.dt-card {
+  border: 2px solid $dt-accent;
+  border-radius: spacing.$spacing-04;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 60%);
+}
+
+.dt-panel {
+  overflow: hidden auto;
+}
+
+.dt-panel-header {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: spacing.$spacing-03;
+  padding-inline: spacing.$spacing-05 spacing.$spacing-03;
+  background: $dt-accent;
+  color: $dt-ink;
+}
+
+.dt-panel-title {
+  @include type.font-family("mono");
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dt-close {
+  display: grid;
+  place-items: center;
+  inline-size: spacing.$spacing-06;
+  block-size: spacing.$spacing-06;
+  border: 2px solid $dt-ink;
+  border-radius: 50%;
+  background: transparent;
+  color: $dt-ink;
+  cursor: pointer;
+
+  &:hover {
+    background: $dt-ink;
+    color: $dt-accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $dt-ink;
+    outline-offset: 2px;
+  }
+}
+
+.dt-card {
+  @include type.font-family("mono");
+}
+
+.dev-notes {
+  position: absolute;
+  inset-block-end: calc(100% + #{spacing.$spacing-05});
+  inset-inline-end: 0;
+  inline-size: 26rem;
+  max-block-size: calc(100dvh - #{spacing.$spacing-13});
+  overflow-y: auto;
+  background: theme.$layer-01;
+  color: theme.$text-primary;
+}
+
+.dev-notes-theme-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: spacing.$spacing-03 spacing.$spacing-05;
+  border-block-end: 1px solid theme.$border-subtle-01;
+  background: theme.$layer-01;
+}
+
+.dev-notes-theme-label {
+  @include type.type-style("label-01");
+  color: theme.$text-secondary;
+  font-weight: 600;
+}
+
+.dev-notes-theme-options {
+  display: flex;
+  gap: spacing.$spacing-02;
+}
+
+.dev-notes-theme-btn {
+  @include type.type-style("label-01");
+  padding: spacing.$spacing-02 spacing.$spacing-03;
+  border: 1px solid theme.$border-subtle-01;
+  border-radius: 4px;
+  background: theme.$field-01;
+  color: theme.$text-secondary;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+
+  &:hover {
+    background: theme.$layer-hover-01;
+    color: theme.$text-primary;
+  }
+}
+
+.dev-notes-theme-btn--active {
+  border-color: theme.$border-interactive;
+  background: theme.$border-interactive;
+  color: theme.$text-on-color;
+  font-weight: 600;
+
+  &:hover {
+    background: theme.$border-interactive;
+    color: theme.$text-on-color;
+  }
+}
+
+.dev-notes-list,
+.dev-notes-rules,
+.dev-notes-steps {
+  margin: 0;
+  padding: 0;
+}
+
+.dev-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-05;
+  list-style: none;
+}
+
+.dev-notes-item,
+.dev-notes-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: spacing.$spacing-02;
+}
+
+.dev-notes-flow {
+  gap: spacing.$spacing-03;
+}
+
+.dev-notes-item-name {
+  @include type.type-style("heading-compact-01");
+}
+
+.dev-notes-item-detail,
+.dev-notes-steps,
+.dev-notes-rules {
+  @include type.type-style("body-compact-01");
+  color: theme.$text-secondary;
+}
+
+.dev-notes-steps,
+.dev-notes-rules {
+  padding-inline-start: spacing.$spacing-05;
+}
+
+.dev-notes-item-detail strong {
+  color: theme.$text-primary;
+}
+
+// Layout overlay. Everything is pointer-events: none so the prototype stays usable underneath.
+.dev-layout-overlay {
+  // Portaled to document.body, outside the page's g100 <Theme>, so it re-declares the g100 tokens.
+  @include theme.theme(themes.$g100);
+  position: fixed;
+  z-index: 10003;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dev-layout-grid-column {
+  position: fixed;
+  inset-block: 0;
+  background: color-mix(in srgb, #8a38f5 5%, transparent);
+  pointer-events: none;
+}
+
+.dev-layout-region {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1px dashed theme.$border-interactive;
+}
+
+.dev-layout-region-tag {
+  @include type.type-style("label-01");
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding-inline: spacing.$spacing-02;
+  background: theme.$border-interactive;
+  color: theme.$text-on-color;
+  white-space: nowrap;
+}
+
+.dev-layout-strip {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  @include type.type-style("label-01");
+  line-height: 1;
+}
+
+.dev-layout-strip--padding {
+  background: color-mix(in srgb, theme.$support-success 35%, transparent);
+  color: theme.$text-primary;
+}
+
+.dev-layout-strip--gap {
+  background: color-mix(in srgb, theme.$support-error 35%, transparent);
+  color: theme.$text-primary;
+}
+
+.dev-layout-annotation {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 solid theme.$support-warning;
+  @include type.type-style("label-01");
+
+  span {
+    padding-inline: spacing.$spacing-02;
+    background: theme.$support-warning;
+    color: theme.$text-inverse;
+    white-space: nowrap;
+  }
+}
+
+.dev-layout-annotation--h {
+  border-block-start-width: 1px;
+}
+
+.dev-layout-annotation--v {
+  border-inline-start-width: 1px;
+  flex-direction: column;
+}
+
+.dev-layout-legend {
+  position: absolute;
+  inset-block-end: calc(100% + #{spacing.$spacing-05});
+  inset-inline-start: 0;
+  inline-size: max-content;
+  min-inline-size: 16rem;
+  max-inline-size: 22rem;
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-02;
+  padding: spacing.$spacing-03 spacing.$spacing-05;
+  background: theme.$layer-01;
+  color: theme.$text-primary;
+  @include type.type-style("label-01");
+}
+
+.dev-layout-legend-title {
+  @include type.type-style("heading-compact-01");
+}
+
+.dev-layout-legend-row {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+}
+
+.dev-layout-legend-note {
+  color: theme.$text-helper;
+}
+
+.dev-layout-swatch {
+  inline-size: spacing.$spacing-05;
+  block-size: spacing.$spacing-03;
+}
+
+.dev-layout-swatch--padding {
+  background: theme.$support-success;
+}
+
+.dev-layout-swatch--gap {
+  background: theme.$support-error;
+}
+
+// Inspect overlay. pointer-events: none keeps hover targets on the real UI underneath.
+.dev-inspector-box {
+  @include theme.theme(themes.$g100);
+  position: fixed;
+  z-index: 10004;
+  box-sizing: border-box;
+  border: 1px solid theme.$border-interactive;
+  background: color-mix(in srgb, theme.$border-interactive 16%, transparent);
+  pointer-events: none;
+}
+
+.dev-inspector-box--custom {
+  border-color: theme.$support-warning;
+  background: color-mix(in srgb, theme.$support-warning 16%, transparent);
+}
+
+.dev-inspector-card {
+  position: fixed;
+  z-index: 10005;
+  inline-size: 20rem;
+  padding: spacing.$spacing-04 spacing.$spacing-05;
+  background: theme.$layer-01;
+  color: theme.$text-primary;
+  pointer-events: none;
+}
+
+.dev-inspector-card--pinned {
+  border-color: $dt-on;
+  pointer-events: auto;
+}
+
+.dev-inspector-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-03;
+  margin-block-end: spacing.$spacing-03;
+}
+
+.dev-inspector-card-name {
+  @include type.type-style("heading-compact-01");
+}
+
+.dev-inspector-badge {
+  @include type.type-style("label-01");
+  padding-inline: spacing.$spacing-03;
+  background: $dt-on;
+  color: $dt-ink;
+  border-radius: 999px;
+}
+
+.dev-inspector-rows {
+  @include type.type-style("body-compact-01");
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: spacing.$spacing-01 spacing.$spacing-05;
+  margin: 0;
+
+  dt {
+    color: theme.$text-secondary;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dev-inspector-note {
+  @include type.type-style("helper-text-01");
+  margin: spacing.$spacing-03 0 0;
+  color: theme.$text-secondary;
+}
+
+.dev-inspector-docs {
+  @include type.type-style("helper-text-01");
+  display: block;
+  margin-block-start: spacing.$spacing-03;
+  color: theme.$link-primary;
+  overflow-wrap: anywhere;
+}
+
+.dev-inspector-hint {
+  @include type.type-style("label-01");
+  margin: spacing.$spacing-03 0 0;
+  padding-block-start: spacing.$spacing-03;
+  border-block-start: thin solid theme.$border-subtle-01;
+  color: theme.$text-helper;
+}
+
+.toast-region {
+  position: fixed;
+  inset-block-start: calc(#{spacing.$spacing-09} + #{spacing.$spacing-08});
+  inset-inline-end: 0;
+  z-index: 10001;
+}
+
+.toast-region .cds--toast-notification {
+  margin: 0;
+}
+
+.dashboard {
+  min-block-size: 100dvh;
+  padding: 0;
+  margin-inline-start: spacing.$spacing-09;
+  background: theme.$background;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  block-size: spacing.$spacing-13;
+  background: theme.$layer-01;
+}
+
+.breadcrumb-bar {
+  display: flex;
+  block-size: spacing.$spacing-08;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: $page-gutter;
+  border-block-end: 1px solid theme.$border-subtle-02;
+}
+
+.breadcrumb-actions {
+  flex-shrink: 0;
+}
+
+.title-bar {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-05;
+  padding: spacing.$spacing-06 $page-gutter;
+}
+
+.page-title {
+  @include type.type-style("heading-04");
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-actions {
+  display: flex;
+  align-items: center;
+}
+
+.title-actions .cds--btn--primary {
+  min-inline-size: spacing.$spacing-13;
+}
+
+.empty-collectors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-block-size: 22.875rem;
+  margin: spacing.$spacing-05 $content-gutter-end spacing.$spacing-07 $content-gutter-start;
+  padding: spacing.$spacing-07 spacing.$spacing-05;
+  background: theme.$layer-01;
+}
+
+.empty-state-pictogram {
+  inline-size: spacing.$spacing-11;
+  block-size: spacing.$spacing-11;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.empty-collectors-title {
+  @include type.type-style("heading-03");
+  margin: 0;
+  color: theme.$text-primary;
+}
+
+.empty-collectors-description {
+  @include type.type-style("body-compact-01");
+  margin: spacing.$spacing-03 0 spacing.$spacing-05;
+  color: theme.$text-primary;
+}
+
+.table-region {
+  display: flex;
+  align-items: stretch;
+  gap: spacing.$spacing-05;
+  padding: spacing.$spacing-05 $content-gutter-end spacing.$spacing-07 $content-gutter-start;
+}
+
+.table-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.filter-button-wrap {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.filter-tab {
+  flex: 0 0 auto;
+  block-size: spacing.$spacing-08;
+  color: theme.$link-primary;
+}
+
+// Filter flyout: floats over the table from the toolbar Filter button and closes on an outside
+// click. Rendered as a sibling of the toolbar so it is not clipped by the toolbar's stacking context.
+.filter-flyout {
+  position: absolute;
+  z-index: 10000;
+  inset-block-start: spacing.$spacing-08;
+  inset-inline-start: 0;
+  inline-size: 20rem;
+  padding-block: spacing.$spacing-05;
+  background: theme.$layer-01;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+}
+
+.filter-flyout-title {
+  @include type.type-style("heading-compact-02");
+  padding-inline: spacing.$spacing-05;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.filter-flyout-body {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-05;
+  padding-inline: spacing.$spacing-05;
+}
+
+.filter-flyout-reset {
+  align-self: flex-start;
+}
+
+.table-region .cds--pagination {
+  border: 0;
+  border-block-start: 1px solid theme.$border-subtle-01;
+  background: theme.$layer-01;
+}
+
+.table-region .cds--data-table-container,
+.table-region .cds--table-toolbar {
+  background: theme.$layer-01;
+}
+
+.table-region .cds--table-toolbar {
+  block-size: spacing.$spacing-08;
+  min-block-size: spacing.$spacing-08;
+}
+
+.table-region .cds--toolbar-content {
+  inline-size: 100%;
+  block-size: spacing.$spacing-08;
+  align-items: center;
+}
+
+.table-region .cds--toolbar-search-container-persistent {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  block-size: spacing.$spacing-08;
+  inline-size: auto;
+}
+
+.table-region .cds--search {
+  flex: 1 1 auto;
+  align-items: center;
+  block-size: spacing.$spacing-08;
+  inline-size: auto;
+}
+
+.table-region .cds--search-input {
+  block-size: spacing.$spacing-08;
+  border-block-end-color: theme.$border-strong-01;
+  background: theme.$layer-01;
+}
+
+.table-region .cds--toolbar-content .cds--btn.filter-tab,
+.table-region .cds--toolbar-content .table-refresh {
+  flex: 0 0 auto;
+  align-items: center;
+  block-size: spacing.$spacing-08;
+  min-block-size: spacing.$spacing-08;
+}
+
+.table-region .cds--toolbar-content .table-refresh {
+  inline-size: spacing.$spacing-08;
+  padding: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-region .cds--data-table {
+  min-inline-size: 66rem;
+  table-layout: fixed;
+}
+
+.table-region .cds--data-table thead {
+  background: theme.$layer-02;
+  position: relative;
+  z-index: 5;
+}
+
+.table-region .cds--data-table tbody tr {
+  position: relative;
+
+  &:hover,
+  &:focus-within {
+    position: relative;
+    z-index: 9999;
+  }
+}
+
+.table-region .cds--data-table th,
+.table-region .cds--data-table td {
+  position: relative;
+  overflow: visible;
+}
+
+.table-region .cds--data-table th {
+  @include type.type-style("heading-compact-01");
+  block-size: spacing.$spacing-08;
+  padding-inline: spacing.$spacing-05;
+  color: theme.$text-primary;
+}
+
+.table-region .cds--data-table td {
+  @include type.type-style("body-compact-01");
+  block-size: spacing.$spacing-08;
+  padding-inline: spacing.$spacing-05;
+  color: theme.$text-secondary;
+}
+
+.table-region .cds--data-table th:nth-child(1) {
+  inline-size: 12%;
+}
+
+.table-region .cds--data-table th:nth-child(2) {
+  inline-size: 20%;
+}
+
+.table-region .cds--data-table th:nth-child(3) {
+  inline-size: 11%;
+}
+
+.table-region .cds--data-table th:nth-child(4) {
+  inline-size: 9%;
+}
+
+.table-region .cds--data-table th:nth-child(5) {
+  inline-size: 11%;
+}
+
+.table-region .cds--data-table th:nth-child(6) {
+  inline-size: 20%;
+}
+
+.table-region .cds--data-table th:nth-child(7) {
+  inline-size: 9%;
+}
+
+.table-region .cds--data-table th:nth-child(8) {
+  inline-size: 8%;
+}
+
+.table-header-label {
+  display: inline-flex;
+  align-items: center;
+  gap: spacing.$spacing-02;
+  white-space: nowrap;
+}
+
+.tooltip-icon {
+  flex: 0 0 auto;
+  color: theme.$icon-secondary;
+}
+
+.collector-tooltip {
+  .cds--popover-content,
+  .cds--tooltip-content {
+    inline-size: max-content;
+    max-inline-size: 16rem;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+.version-cell {
+  align-items: flex-start;
+}
+
+.description-cell {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: visible;
+}
+
+.description-tooltip {
+  display: block;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  position: relative;
+  overflow: visible;
+
+  .cds--popover,
+  .cds--popover-content,
+  .cds--tooltip-content {
+    z-index: 99999;
+    max-inline-size: 28rem;
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
+.description-text {
+  display: block;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: theme.$text-secondary;
+  cursor: default;
+  outline: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: start;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 1px solid theme.$focus;
+    outline-offset: 1px;
+  }
+}
+
+.version-detail {
+  @include type.type-style("label-01");
+  color: theme.$text-helper;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 100%;
+}
+
+.health {
+  display: inline-flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+  white-space: nowrap;
+}
+
+.health-online {
+  color: theme.$support-success;
+}
+
+.health-offline {
+  color: theme.$support-error;
+}
+
+.table-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: start;
+}
+
+.collector-delete-item-content {
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// The overflow menu is portaled to document.body, outside the g100 <Theme> wrapper,
+// so it is the only element that still needs its own g100 scope.
+.collector-overflow-menu {
+  @include theme.theme(themes.$g100);
+}
+
+.collector-overflow-menu--g10 {
+  @include theme.theme(themes.$g10);
+}
+
+// Keep it above table rows, toasts, and the dev notes panel.
+.cds--overflow-menu-options.collector-overflow-menu {
+  z-index: 10003;
+}
+
+.empty-state {
+  @include type.type-style("body-01");
+  padding: spacing.$spacing-07 spacing.$spacing-05;
+  background: theme.$layer-01;
+  color: theme.$text-secondary;
+}
+
+// Wide tearsheet placement (size guide): anchored to the bottom of the screen, leaving 88px of
+// space from the top, horizontally centered, with a max-width of 1232px.
+.collector-tearsheet {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-block-start: $tearsheet-offset-top;
+  background: theme.$overlay;
+  color: theme.$text-primary;
+  animation: tearsheet-overlay-in motion.$duration-fast-02 motion.$standard-easing both;
+}
+
+.tearsheet-shell {
+  display: grid;
+  inline-size: calc(100% - #{spacing.$spacing-07} * 2);
+  block-size: calc(100dvh - #{$tearsheet-offset-top});
+  max-block-size: 100%;
+  max-inline-size: $tearsheet-max-width;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: theme.$background;
+  animation: tearsheet-panel-in motion.$duration-moderate-01 motion.$standard-easing both;
+}
+
+@keyframes tearsheet-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tearsheet-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(spacing.$spacing-07);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tearsheet-header {
+  display: flex;
+  min-block-size: spacing.$spacing-11;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: spacing.$spacing-06 spacing.$spacing-05 spacing.$spacing-06 spacing.$spacing-07;
+  border-block-end: thin solid theme.$border-subtle-01;
+  background: theme.$layer-01;
+}
+
+.tearsheet-title {
+  @include type.type-style("heading-04");
+}
+
+.tearsheet-subtitle,
+.tearsheet-body-copy,
+.tearsheet-command-label {
+  @include type.type-style("body-01");
+}
+
+.tearsheet-subtitle {
+  color: theme.$text-primary;
+}
+
+.tearsheet-content > .cds--stack-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-05; // 16px gap between sections
+  min-block-size: auto;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.tearsheet-section {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: spacing.$spacing-03;
+}
+
+.tearsheet-section-title {
+  @include type.type-style("heading-compact-02");
+}
+
+.tearsheet-body-copy {
+  color: theme.$text-secondary;
+}
+
+.collector-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: spacing.$spacing-07;
+}
+
+.collector-fields .cds--text-input,
+.collector-fields .cds--text-input:disabled,
+.collector-fields .cds--text-area,
+.collector-fields .cds--text-area:disabled {
+  background: theme.$field-01;
+}
+
+.create-collector-fields {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-05;
+}
+
+.create-collector-fields .cds--text-input,
+.create-collector-fields .cds--text-input:disabled,
+.create-collector-fields .cds--text-area,
+.create-collector-fields .cds--text-area:disabled {
+  background: theme.$field-01;
+}
+
+.move-devices-modal .cds--modal-content {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
+.move-devices-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: spacing.$spacing-05;
+}
+
+.create-collector-loading {
+  display: flex;
+  min-block-size: spacing.$spacing-09;
+  align-items: center;
+  margin-block-start: spacing.$spacing-06;
+  padding-inline: spacing.$spacing-05;
+  background: theme.$layer-02;
+}
+
+.tearsheet-section .cds--inline-notification {
+  margin-block: 0;
+}
+
+.tearsheet-section .cds--tab-content {
+  padding: 0;
+}
+
+.tearsheet-deployment-section {
+  flex: 1 1 auto;
+}
+
+.deployment-command-sections {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: spacing.$spacing-05;
+}
+
+.editable-command {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: spacing.$spacing-02;
+}
+
+.editable-command-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  border-block-end: 1px solid theme.$border-strong-01;
+  background: theme.$layer-01;
+}
+
+.editable-command-field--invalid {
+  border-block-end-color: theme.$support-error;
+}
+
+.editable-command-input,
+.editable-command-input .cds--text-area {
+  @include type.font-family("mono");
+  inline-size: 100%;
+  border-block-end: none;
+  background: transparent;
+  padding-inline-end: spacing.$spacing-09;
+  resize: none;
+}
+
+.editable-command-copy {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+}
+
+.editable-command-copy .cds--copy-btn {
+  background: transparent;
+}
+
+.editable-command-toggle.cds--btn {
+  align-self: flex-end;
+}
+
+.tearsheet-command-label {
+  @include type.type-style("body-01");
+  margin-block-end: spacing.$spacing-03;
+  color: theme.$text-primary;
+}
+
+.heartbeat-status {
+  display: flex;
+  min-block-size: spacing.$spacing-09;
+  align-items: center;
+  padding-inline: spacing.$spacing-05;
+  background: theme.$layer-01;
+}
+
+// Body row of the tearsheet. In the create flow a vertical step list sits in a left rail,
+// like Carbon's create tearsheet, extending all the way down to the bottom.
+.tearsheet-body {
+  display: grid;
+  min-block-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.tearsheet-body--rail {
+  grid-template-columns: 16rem minmax(0, 1fr);
+}
+
+.tearsheet-rail {
+  padding: spacing.$spacing-06 spacing.$spacing-05;
+  border-inline-end: thin solid theme.$border-subtle-01;
+  background: theme.$layer-01;
+  overflow-y: auto;
+  block-size: 100%;
+}
+
+.tearsheet-main {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  block-size: 100%;
+}
+
+.tearsheet-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow-y: auto;
+  min-block-size: 0;
+  padding: spacing.$spacing-06 spacing.$spacing-07 spacing.$spacing-07;
+}
+
+.tearsheet-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  justify-content: space-between;
+  block-size: spacing.$spacing-10;
+  min-block-size: spacing.$spacing-10;
+  padding: 0;
+  border-block-start: 1px solid theme.$border-subtle-01;
+  background: theme.$layer-01;
+}
+
+.tearsheet-footer-cancel {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: auto;
+  padding-inline: spacing.$spacing-07;
+  block-size: 100%;
+  border-radius: 0;
+}
+
+.tearsheet-footer-actions {
+  display: flex;
+  align-items: stretch;
+  block-size: 100%;
+  margin-inline-start: auto;
+}
+
+.tearsheet-footer .cds--btn {
+  block-size: 100%;
+  min-inline-size: 14rem;
+  max-inline-size: none;
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: spacing.$spacing-05;
+}
+
+.tearsheet-footer-cancel.cds--btn {
+  min-inline-size: auto;
+  padding-inline: spacing.$spacing-07;
+}
+
+// Deploy and Redeploy: name and description sit side by side.
+.collector-fields--horizontal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.collector-detail-text {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-02;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.collector-detail-label {
+  @include type.type-style("label-01");
+  color: theme.$text-secondary;
+}
+
+@include breakpoint.breakpoint-down("xlg") {
+  .cds--header__nav {
+    display: none;
+  }
+}
+
+@include breakpoint.breakpoint-down("md") {
+  .concert-rail.cds--side-nav {
+    display: none;
+  }
+
+  .dashboard {
+    margin-inline-start: 0;
+  }
+
+  .page-header {
+    block-size: auto;
+  }
+
+  .breadcrumb-actions,
+  .cds--header__global .cds--header__action:first-child,
+  .cds--header__global .cds--header__action:nth-child(2) {
+    display: none;
+  }
+
+  .breadcrumb-bar {
+    padding-inline: spacing.$spacing-05;
+  }
+
+  .title-bar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: spacing.$spacing-05;
+  }
+
+  .title-actions {
+    inline-size: 100%;
+  }
+
+  .title-actions .cds--btn {
+    flex: 1 1 50%;
+  }
+
+  .table-region {
+    padding: spacing.$spacing-05;
+  }
+
+  .tearsheet-header {
+    padding-inline-start: spacing.$spacing-05;
+  }
+
+  .tearsheet-shell {
+    inline-size: 100%;
+  }
+
+  .tearsheet-content {
+    padding: spacing.$spacing-06 spacing.$spacing-05 spacing.$spacing-09;
+  }
+
+  .collector-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .create-collector-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .tearsheet-body--rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .tearsheet-rail {
+    border-inline-end: 0;
+    border-block-end: thin solid theme.$border-subtle-01;
+  }
+
+  .tearsheet-footer--rail {
+    padding-inline-start: spacing.$spacing-05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collector-tearsheet,
+  .tearsheet-shell {
+    animation: none;
+  }
+}

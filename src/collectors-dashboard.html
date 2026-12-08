@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network collectors — Case Study</title>
+
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-pro.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/case-study.css">
+</head>
+
+<body class="body-wrapper body-about-us" id="top">
+    <nav class="dock" id="dock" aria-label="Sections">
+        <a href="#top" class="on">Overview</a>
+        <a href="#prototype">Prototype</a>
+        <a href="#exploration">Exploration</a>
+        <a href="#solution">Solution</a>
+        <a href="#handoff">Handoff</a>
+    </nav>
+
+    <main>
+        <section class="page-title-area">
+            <div class="container large">
+                <div class="page-title-area-inner section-spacing-top">
+                    <div class="page-title-wrapper">
+                        <h2 class="page-title">Network collectors</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="work-details-area">
+            <div class="work-details-area-inner">
+
+                <!-- OVERVIEW -->
+                <div class="wrap overview">
+                    <div class="tags">
+                        <span class="tag"><b>Type</b> SaaS dashboard</span>
+                        <span class="tag"><b>Role</b> Product Designer</span>
+                        <span class="tag"><b>Deliverable</b> Interactive prototype</span>
+                        <span class="tag"><b>Also built</b> Dev notes handoff tool, built in</span>
+                        <span class="tag done"><b>Status</b> Delivered</span>
+                    </div>
+
+                    <div class="about">
+                        <p class="label">About this project</p>
+                        <p class="lead">Network collectors <span class="m">is a page inside IBM Concert Network Observability. It is a single dashboard to</span> create, monitor and maintain <span class="m">network collectors across many networks and regions. Built with IBM Carbon, in</span> dark and light themes.</p>
+                        <div class="link-row">
+                            <a class="btn-dark" href="#prototype">View Prototype</a>
+                            <a class="btn-dark" href="#exploration">View Explorations</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wrap">
+
+                    <!-- 01 PROTOTYPE -->
+                    <div class="part reveal" id="prototype" style="margin-top: 0;">
+                        <div class="sec-head">
+                            <h2><span class="num">01/</span> The prototype</h2>
+                            <p>Create a collector, filter the table and rotate credentials. Every state is a click away.</p>
+                        </div>
+                        <div class="laptop" style="--w: 94%;">
+                            <div class="lid">
+                                <div class="screen">
+                                    <iframe src="assets/casestudy/Collectors-dashboard/index.html" title="Network collectors interactive prototype"></iframe>
+                                </div>
+                            </div>
+                            <div class="base"></div>
+                        </div>
+                        <p class="caption">Interactive prototype — create a collector, filter the table, rotate credentials.</p>
+                    </div>
+
+                    <!-- 02 GOAL -->
+                    <div class="block reveal part">
+                        <div class="sec-head">
+                            <h2><span class="num">02/</span> My goal</h2>
+                            <p>Let users tell at a glance which collectors are healthy, which need an upgrade, and how many devices each one carries, then act on any of them in a couple of clicks.</p>
+                        </div>
+                        <p class="statement">One place to see every collector.</p>
+                    </div>
+
+                    <!-- 03 EXPLORATION -->
+                    <div class="part reveal" id="exploration">
+                        <div class="sec-head">
+                            <h2><span class="num">03/</span> Exploration</h2>
+                            <p>Before settling on the final design, I explored how much of the network to show on the page: summary charts above the table, or a full topology map. Click an image to enlarge it.</p>
+                        </div>
+                        <div data-tabs>
+                            <div class="controls">
+                                <div class="seg" role="tablist" aria-label="Early directions">
+                                    <button type="button">01 Summary charts and table</button>
+                                    <button type="button">02 Topology map</button>
+                                </div>
+                            </div>
+                            <div class="tab-panel">
+                                <figure class="tile">
+                                    <span class="img" data-zoom><img src="assets/casestudy/network%20collector%20images/birthday%20cake.png" alt="Exploration: summary charts above the collectors table"></span>
+                                    <figcaption class="cap"><small>Exploration 01</small><span>Summary charts and table</span><p>Totals, health breakdown and a health trend sit above the table, with bulk actions (upgrade, enable, disable) when rows are selected.</p></figcaption>
+                                </figure>
+                            </div>
+                            <div class="tab-panel">
+                                <figure class="tile">
+                                    <span class="img" data-zoom><img src="assets/casestudy/network%20collector%20images/Wedding%20cake.png" alt="Exploration: network topology map with capacity, alerts and trend widgets"></span>
+                                    <figcaption class="cap"><small>Exploration 02</small><span>Topology map</span><p>A map from data source through each office and collector to its devices, plus capacity, online and offline, alerts and trend widgets over the table.</p></figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 04 SOLUTION -->
+                    <div class="block reveal part" id="solution">
+                        <div class="sec-head">
+                            <h2><span class="num">04/</span> Design solution</h2>
+                            <p>A table that scales from three collectors to many.</p>
+                        </div>
+                        <div class="cards" style="--n: 4;">
+                            <div class="card">
+                                <p class="t">One readable row</p>
+                                <p>Health, version status and device count are readable in one row.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Scales with the list</p>
+                                <p>Pagination and a filter flyout appear only once the list gets long.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Actions in the row menu</p>
+                                <p>Edit, rotate credentials, move devices, upgrade and delete all live in the row menu.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Designed states</p>
+                                <p>Empty, no results and waiting-for-heartbeat all have their own design.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 05 CREATE FLOW -->
+                    <div class="block reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">05/</span> Create flow</h2>
+                            <p>Two steps, with credentials shown once. I explored three layouts: a vertical step rail, a horizontal progress bar, and a modal then tearsheet.</p>
+                        </div>
+                        <div class="cards" style="--n: 3;">
+                            <div class="card">
+                                <p class="t">Step 1</p>
+                                <p>Name the collector and add an optional description.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Step 2</p>
+                                <p>Copy the deployment command for Podman or OpenShift.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Done is the only exit</p>
+                                <p>The credentials are not shown again, so Done is the only exit from step 2.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 06 HANDOFF -->
+                    <div class="block reveal" id="handoff">
+                        <div class="sec-head">
+                            <h2><span class="num">06/</span> Handoff</h2>
+                            <p>Prototype with built-in dev notes.</p>
+                        </div>
+                        <p class="statement">The prototype includes a Dev notes panel that lists every state and flow, and can jump straight to any of them. <span>Engineers can check behaviour without asking me.</span></p>
+                    </div>
+
+                </div>
+                <div class="page-bottom"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/case-study.js"></script>
+</body>
+
+</html>

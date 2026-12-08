@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hera Hou — Desktop</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: #c9c8c6;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ── DESKTOP ── */
+    #desktop {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+    }
+    #wallpaper {
+      position: absolute;
+      inset: 0;
+      background: #eae7df url("assets/imgs/wallpaper/badge-desktop-3840x2160.png") center / contain no-repeat;
+    }
+
+    /* ── STICKY NOTES WIDGET (draggable) ── */
+    .note {
+      position: absolute;
+      z-index: 5;
+      cursor: grab;
+      touch-action: none;
+    }
+    .note.dragging { z-index: 150; cursor: grabbing; }
+    .note-green {
+      padding: 16px 22px;
+      background: #c8d86a;
+      color: #3a3a3a;
+      font-size: 30px;
+      font-weight: 600;
+      transform: rotate(4deg);
+      box-shadow: 0 4px 10px rgba(120, 50, 10, 0.2);
+    }
+    .note-blue {
+      width: 110px; height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #b0d6f8;
+      color: #111;
+      font-family: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+      font-size: 22px;
+      transform: rotate(-4deg);
+      box-shadow: 0 4px 10px rgba(120, 50, 10, 0.2);
+    }
+
+    /* ── DESKTOP ICONS (draggable) ── */
+    .icon {
+      position: absolute;
+      width: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: default;
+      padding: 4px;
+      touch-action: none;
+    }
+    .icon.dragging { z-index: 150; opacity: 0.85; }
+    .icon .icon-svg {
+      width: 80px;
+      height: 72px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+    }
+    .icon span {
+      font-size: 12px;
+      color: #4a2c12;
+      text-align: center;
+      line-height: 1.25;
+      padding: 1px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .icon.selected span {
+      background: #0a60d8;
+      color: #fff;
+    }
+    .icon.selected .icon-svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)) brightness(0.8); }
+
+    /* ── WINDOWS (macOS) ── */
+    .window {
+      position: absolute;
+      min-width: 320px;
+      min-height: 200px;
+      max-width: 100vw;
+      max-height: 100vh;
+      resize: both;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3), 0 20px 50px rgba(0,0,0,0.35);
+      display: none;
+      flex-direction: column;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .window.active { display: flex; }
+    .window-titlebar {
+      background: linear-gradient(#ececec, #d8d8d8);
+      border-bottom: 1px solid #b8b8b8;
+      height: 28px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: default;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    .traffic {
+      position: absolute;
+      left: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    .traffic i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: block;
+      border: 0.5px solid rgba(0,0,0,0.2);
+    }
+    .traffic .close { background: #ff5f57; cursor: pointer; }
+    .traffic .min   { background: #febc2e; }
+    .traffic .max   { background: #28c840; cursor: pointer; }
+    .traffic:hover .close::after {
+      content: "✕";
+      display: block;
+      font-size: 8px;
+      line-height: 11px;
+      text-align: center;
+      color: rgba(0,0,0,0.55);
+      font-style: normal;
+    }
+    .traffic:hover .max::after {
+      content: "⤢";
+      display: block;
+      font-size: 9px;
+      line-height: 11px;
+      text-align: center;
+      color: rgba(0,0,0,0.55);
+      font-style: normal;
+    }
+    /* maximized: fill the desktop (inline size/position restored on un-maximize) */
+    .window.maximized {
+      left: 0 !important;
+      top: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0;
+      resize: none;
+    }
+    .window-body {
+      background: #fff;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1d1d1f;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .window-body h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .window-body h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 14px 0 4px;
+    }
+    .window-body p { margin-bottom: 8px; }
+    .window-body a { color: #0a60d8; }
+    .window-body ul { padding-left: 18px; margin-bottom: 8px; }
+    .window-body li { margin-bottom: 4px; }
+    .window-statusbar {
+      background: #f2f2f2;
+      border-top: 1px solid #ddd;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #6e6e73;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .proj-thumb {
+      width: 100%;
+      height: 140px;
+      background: #e8e8ea;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #8a8a8e;
+      margin: 8px 0 12px;
+    }
+    .btn {
+      display: inline-block;
+      background: #0a60d8;
+      color: #fff !important;
+      text-decoration: none;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+    .cv-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #f6f6f6;
+      border-bottom: 1px solid #ddd;
+      font-size: 12px;
+      color: #6e6e73;
+      flex-shrink: 0;
+    }
+    .cv-viewer {
+      position: relative;
+      flex: 1;
+      background: #e8e8ea;
+      min-height: 0;
+    }
+    .cv-viewer iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      z-index: 1;
+    }
+    .cv-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #6e6e73;
+    }
+    .cv-fallback a { color: #0a60d8; }
+    body.dragging-win iframe { pointer-events: none; }
+
+    /* ── FOLDER VIEW (Finder-style file grid) ── */
+    .folder-view { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; }
+    .file-item {
+      width: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .file-item:hover { background: #eef2f9; }
+    .file-item .file-img { width: 72px; height: 72px; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+    .file-item span { font-size: 12px; line-height: 1.25; word-break: break-all; pointer-events: none; }
+
+  </style>
+</head>
+<body>
+
+  <!-- shared icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="fBack" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6cc6f5"/>
+        <stop offset="1" stop-color="#3fa9ec"/>
+      </linearGradient>
+      <linearGradient id="fFront" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9ddcfb"/>
+        <stop offset="1" stop-color="#5bbcf3"/>
+      </linearGradient>
+      <symbol id="folder" viewBox="0 0 80 64">
+        <path d="M4 8a5 5 0 0 1 5-5h20a5 5 0 0 1 4 2l3 4h35a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="url(#fBack)"/>
+        <path d="M4 18a5 5 0 0 1 5-5h62a5 5 0 0 1 5 5v38a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="url(#fFront)"/>
+      </symbol>
+      <symbol id="ic-about" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="28" fill="#5b8def"/>
+        <circle cx="32" cy="25" r="10" fill="#fff"/>
+        <path d="M12 51c3-10 11-14 20-14s17 4 20 14a28 28 0 0 1-40 0z" fill="#fff"/>
+      </symbol>
+      <symbol id="ic-cv" viewBox="0 0 64 64">
+        <path d="M14 4h26l12 12v42a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#fff" stroke="#c9c9cf" stroke-width="1.5"/>
+        <path d="M40 4v9a3 3 0 0 0 3 3h9z" fill="#dcdce2"/>
+        <rect x="18" y="24" width="28" height="3" rx="1.5" fill="#c9c9cf"/>
+        <rect x="18" y="31" width="22" height="3" rx="1.5" fill="#c9c9cf"/>
+        <rect x="18" y="38" width="26" height="3" rx="1.5" fill="#c9c9cf"/>
+        <text x="18" y="54" font-size="11" font-weight="700" fill="#e5484d" font-family="Helvetica, Arial, sans-serif">CV</text>
+      </symbol>
+      <symbol id="ic-mail" viewBox="0 0 64 64">
+        <rect x="6" y="14" width="52" height="38" rx="5" fill="#fff" stroke="#c9c9cf" stroke-width="1.5"/>
+        <path d="M8 18l24 18 24-18" fill="none" stroke="#5b8def" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-linkedin" viewBox="0 0 64 64">
+        <rect x="6" y="6" width="52" height="52" rx="12" fill="#0a66c2"/>
+        <rect x="16" y="26" width="7" height="22" fill="#fff"/>
+        <circle cx="19.5" cy="18" r="4.2" fill="#fff"/>
+        <path d="M28 26h6.7v3c1.2-2.1 3.5-3.6 6.8-3.6 6 0 7.5 3.8 7.5 9.2V48h-7V36.5c0-2.6-.3-4.7-3.2-4.7-3 0-3.8 2.1-3.8 4.8V48h-7z" fill="#fff"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- DESKTOP -->
+  <div id="desktop">
+    <div id="wallpaper"></div>
+
+    <!-- sticky notes widget -->
+    <div class="note note-green" style="top:110px; left:calc(50% + 150px);">Hera Hou</div>
+    <div class="note note-blue" style="top:330px; left:calc(50% - 260px);">(•‿•)</div>
+
+    <!-- left column -->
+    <div class="icon" style="top:30px; left:30px;" data-open="win-about">
+      <img class="icon-svg" src="assets/imgs/icon/Hera%20profile.png" alt="" draggable="false">
+      <span>About me</span>
+    </div>
+    <div class="icon" style="top:150px; left:30px;" data-open="win-cv">
+      <img class="icon-svg" src="assets/imgs/icon/CV%20icon.png" alt="" draggable="false">
+      <span>CV</span>
+    </div>
+    <div class="icon" style="top:270px; left:30px;" data-open="win-contact">
+      <img class="icon-svg" src="assets/imgs/icon/contact%20icon.png" alt="" draggable="false">
+      <span>Contact</span>
+    </div>
+
+    <!-- right column -->
+    <div class="icon" style="top:30px; right:40px;" data-open="win-product">
+      <img class="icon-svg" src="assets/imgs/icon/dot%20folder.png" alt="" draggable="false">
+      <span>Product design</span>
+    </div>
+    <div class="icon" style="top:150px; right:40px;" data-open="win-project2">
+      <img class="icon-svg" src="assets/imgs/icon/Fun%20projects%20icon.png" alt="" draggable="false">
+      <span>Fun projects</span>
+    </div>
+    <div class="icon" style="top:270px; right:40px;" data-url="https://www.linkedin.com/in/hera-hou/">
+      <svg class="icon-svg"><use href="#ic-linkedin"/></svg>
+      <span>LinkedIn</span>
+    </div>
+  </div>
+
+  <!-- ABOUT ME -->
+  <div class="window" id="win-about" style="top:50px; left:160px; width:840px; height:680px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-about')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-about')"></i><i class="min"></i><i class="max"></i></div>
+      About me
+    </div>
+    <div class="window-body">
+      <h2>Hi, I'm Hera Hou.</h2>
+      <p>Product Designer based in Dublin, Ireland.</p>
+      <p>I design intuitive, user-centered digital experiences for SaaS and AI-powered products.</p>
+      <p>I bridge design, technology, and product strategy to turn complex problems into simple, impactful solutions — working closely with product and engineering teams.</p>
+      <h3>Quick facts</h3>
+      <ul>
+        <li><strong>Location:</strong> Dublin, Ireland</li>
+        <li><strong>Experience:</strong> 3+ years</li>
+        <li><strong>Focus:</strong> UI/UX, SaaS, AI Products</li>
+      </ul>
+      <p>Currently open to new opportunities.</p>
+    </div>
+    <div class="window-statusbar">4 paragraphs</div>
+  </div>
+
+  <!-- CV -->
+  <div class="window" id="win-cv" style="top:60px; left:200px; width:800px; height:680px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-cv')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-cv')"></i><i class="min"></i><i class="max"></i></div>
+      CV
+    </div>
+    <div class="cv-toolbar">
+      <span>Hera_Hou_designer_CV.pdf</span>
+      <a class="btn" href="assets/CV/Hera_Hou_designer_CV.pdf" download="Hera_Hou_designer_CV.pdf">Download</a>
+    </div>
+    <div class="cv-viewer">
+      <iframe data-src="assets/CV/Hera_Hou_designer_CV.pdf#view=FitH" title="Hera Hou CV"></iframe>
+      <p class="cv-fallback">Your browser can't display PDFs inline.
+        <a href="assets/CV/Hera_Hou_designer_CV.pdf" download>Download the CV</a>.</p>
+    </div>
+    <div class="window-statusbar">PDF</div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="window" id="win-contact" style="top:70px; left:240px; width:720px; height:560px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-contact')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-contact')"></i><i class="min"></i><i class="max"></i></div>
+      Contact
+    </div>
+    <div class="window-body">
+      <h2>Get in Touch</h2>
+      <p><strong>Email:</strong><br>
+        <a href="mailto:hairuohou@gmail.com">hairuohou@gmail.com</a></p>
+      <p><strong>GitHub:</strong><br>
+        <a href="https://github.com/haruhou" target="_blank" rel="noopener">github.com/haruhou</a></p>
+      <p><strong>WeChat:</strong><br>Haruharo2</p>
+      <p><strong>Phone:</strong><br>+86 1868022762</p>
+      <p><strong>Location:</strong><br>Shenzhen, China</p>
+      <p><strong>LinkedIn:</strong><br>
+        <a href="https://www.linkedin.com/in/hera-hou/" target="_blank" rel="noopener">linkedin.com/in/hera-hou</a></p>
+      <p style="margin-top:12px; color:#6e6e73;">
+        Open to new opportunities, collaborations, and interesting conversations.
+      </p>
+    </div>
+    <div class="window-statusbar">Ready</div>
+  </div>
+
+  <!-- PROJECT 1: DocX AI -->
+  <div class="window" id="win-project1" style="top:50px; left:180px; width:960px; height:720px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-project1')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-project1')"></i><i class="min"></i><i class="max"></i></div>
+      DocX AI
+    </div>
+    <div class="cv-toolbar">
+      <span>DocX AI — Case study</span>
+      <span>
+        <a class="btn" href="assets/casestudy/DocX%20AI%20marketing%20website/index.html" target="_blank" rel="noopener">Marketing website</a>
+        <a class="btn" href="docx-ai.html#prototype" target="docx-frame">View Prototype</a>
+      </span>
+    </div>
+    <div class="cv-viewer">
+      <iframe name="docx-frame" data-src="docx-ai.html" title="DocX AI case study"></iframe>
+    </div>
+    <div class="window-statusbar">Case study</div>
+  </div>
+
+  <!-- PRODUCT DESIGN FOLDER -->
+  <div class="window" id="win-product" style="top:60px; left:200px; width:560px; height:380px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-product')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-product')"></i><i class="min"></i><i class="max"></i></div>
+      Product design
+    </div>
+    <div class="window-body folder-view">
+      <div class="file-item" onclick="openWindow('win-project6')">
+        <img class="file-img" src="assets/imgs/icon/document%20icon.png" alt="" draggable="false">
+        <span>Internet weather</span>
+      </div>
+      <div class="file-item" onclick="openWindow('win-project5')">
+        <img class="file-img" src="assets/imgs/icon/document%20icon.png" alt="" draggable="false">
+        <span>Network collectors</span>
+      </div>
+      <div class="file-item" onclick="openWindow('win-project1')">
+        <img class="file-img" src="assets/imgs/icon/document%20icon.png" alt="" draggable="false">
+        <span>DocX AI</span>
+      </div>
+      <div class="file-item" onclick="openWindow('win-project3')">
+        <img class="file-img" src="assets/imgs/icon/document%20icon.png" alt="" draggable="false">
+        <span>CNO Onboarding</span>
+      </div>
+      <div class="file-item" onclick="openWindow('win-project4')">
+        <img class="file-img" src="assets/imgs/icon/document%20icon.png" alt="" draggable="false">
+        <span>PayPal Onboarding</span>
+      </div>
+    </div>
+    <div class="window-statusbar">5 items</div>
+  </div>
+
+  <!-- PROJECT 2: FUN PROJECTS FOLDER -->
+  <div class="window" id="win-project2" style="top:60px; left:220px; width:560px; height:380px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-project2')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-project2')"></i><i class="min"></i><i class="max"></i></div>
+      Fun projects
+    </div>
+    <div class="window-body folder-view">
+      <div class="file-item" data-open="win-butterfly" onclick="openWindow('win-butterfly')">
+        <img class="file-img" src="assets/imgs/icon/butterfly.png" alt="" draggable="false">
+        <span>butterfly_hand_magic.html</span>
+      </div>
+    </div>
+    <div class="window-statusbar">1 item</div>
+  </div>
+
+  <!-- FUN PROJECT: BUTTERFLY HAND MAGIC -->
+  <div class="window" id="win-butterfly" style="top:50px; left:200px; width:960px; height:720px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-butterfly')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-butterfly')"></i><i class="min"></i><i class="max"></i></div>
+      butterfly_hand_magic.html
+    </div>
+    <div class="cv-viewer">
+      <iframe data-src="assets/casestudy/Fun-projects/butterfly_hand_magic.html" allow="camera; microphone; fullscreen" title="Butterfly hand magic"></iframe>
+    </div>
+    <div class="window-statusbar">Allow camera access to play</div>
+  </div>
+
+  <!-- PROJECT 3: CNO ONBOARDING -->
+  <div class="window" id="win-project3" style="top:70px; left:260px; width:960px; height:720px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-project3')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-project3')"></i><i class="min"></i><i class="max"></i></div>
+      CNO Onboarding flow
+    </div>
+    <div class="cv-viewer">
+      <iframe data-src="cno-onboarding.html" title="CNO onboarding case study"></iframe>
+    </div>
+    <div class="window-statusbar">Case study</div>
+  </div>
+
+  <!-- PROJECT 4: PAYPAL ONBOARDING -->
+  <div class="window" id="win-project4" style="top:80px; left:280px; width:960px; height:720px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-project4')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-project4')"></i><i class="min"></i><i class="max"></i></div>
+      PayPal Mobile Onboarding Redesign
+    </div>
+    <div class="cv-viewer">
+      <iframe data-src="paypal-onboarding.html" title="PayPal onboarding case study"></iframe>
+    </div>
+    <div class="window-statusbar">Case study</div>
+  </div>
+
+  <!-- PROJECT 5: NETWORK COLLECTORS -->
+  <div class="window" id="win-project5" style="top:90px; left:300px; width:960px; height:720px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-project5')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-project5')"></i><i class="min"></i><i class="max"></i></div>
+      Network collectors
+    </div>
+    <div class="cv-viewer">
+      <iframe data-src="collectors-dashboard.html" title="Network collectors case study"></iframe>
+    </div>
+    <div class="window-statusbar">Case study</div>
+  </div>
+
+  <!-- PROJECT 6: INTERNET WEATHER (larger window: the dashboard is wide and long) -->
+  <div class="window" id="win-project6" style="top:20px; left:100px; width:1280px; height:820px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-project6')">
+      <div class="traffic"><i class="close" onmousedown="event.stopPropagation()" onclick="closeWindow('win-project6')"></i><i class="min"></i><i class="max"></i></div>
+      Internet weather
+    </div>
+    <div class="cv-viewer">
+      <iframe data-src="internet-weather.html" title="Internet weather case study"></iframe>
+    </div>
+    <div class="window-statusbar">Case study</div>
+  </div>
+
+  <script>
+    // ── WINDOW MANAGEMENT ──
+    let zCounter = 200;
+
+    function openWindow(id) {
+      const win = document.getElementById(id);
+      win.classList.add('active');
+      // lazy-load iframes (case studies and the CV only load when opened; keeps the webcam off too)
+      win.querySelectorAll('iframe[data-src]').forEach(f => {
+        if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src);
+      });
+      // keep the (larger) window fully on screen
+      win.style.left = Math.max(0, Math.min(win.offsetLeft, window.innerWidth - win.offsetWidth)) + 'px';
+      win.style.top = Math.max(0, Math.min(win.offsetTop, window.innerHeight - win.offsetHeight)) + 'px';
+      bringToFront(id);
+    }
+    function closeWindow(id) {
+      const win = document.getElementById(id);
+      win.classList.remove('active');
+      // unload lazy iframes (releases the webcam and frees memory)
+      win.querySelectorAll('iframe[data-src]').forEach(f => f.removeAttribute('src'));
+    }
+    function bringToFront(id) {
+      zCounter++;
+      document.getElementById(id).style.zIndex = zCounter;
+    }
+    function openExternal(url) {
+      window.open(url, '_blank', 'noopener');
+    }
+
+    document.querySelectorAll('.window').forEach(win => {
+      win.addEventListener('mousedown', () => bringToFront(win.id));
+    });
+    // clicks inside an iframe don't bubble to the page: raise that window when focus moves into it
+    window.addEventListener('blur', () => {
+      const frame = document.activeElement;
+      if (frame && frame.tagName === 'IFRAME') {
+        const win = frame.closest('.window');
+        if (win) bringToFront(win.id);
+      }
+    });
+
+    // ── MAXIMIZE (green button or double-click the title bar) ──
+    function toggleMaximize(win) {
+      win.classList.toggle('maximized');
+    }
+    document.querySelectorAll('.window').forEach(win => {
+      const max = win.querySelector('.traffic .max');
+      if (max) {
+        max.addEventListener('mousedown', e => e.stopPropagation());
+        max.addEventListener('click', () => toggleMaximize(win));
+      }
+      win.querySelector('.window-titlebar').addEventListener('dblclick', () => toggleMaximize(win));
+    });
+
+    // ── WINDOW DRAG ──
+    let dragState = null;
+
+    function startDrag(e, id) {
+      const win = document.getElementById(id);
+      bringToFront(id);
+      if (win.classList.contains('maximized')) { e.preventDefault(); return; }
+      document.body.classList.add('dragging-win');
+      dragState = {
+        id,
+        startX: e.clientX - win.offsetLeft,
+        startY: e.clientY - win.offsetTop
+      };
+      e.preventDefault();
+    }
+
+    document.addEventListener('mousemove', e => {
+      if (!dragState) return;
+      const win = document.getElementById(dragState.id);
+      let x = e.clientX - dragState.startX;
+      let y = e.clientY - dragState.startY;
+      x = Math.max(0, Math.min(window.innerWidth - win.offsetWidth, x));
+      y = Math.max(0, Math.min(window.innerHeight - win.offsetHeight, y));
+      win.style.left = x + 'px';
+      win.style.top = y + 'px';
+    });
+    document.addEventListener('mouseup', () => {
+      dragState = null;
+      document.body.classList.remove('dragging-win');
+    });
+
+    // ── ICONS: select, drag, double-click to open ──
+    const desktop = document.getElementById('desktop');
+    const icons = document.querySelectorAll('.icon, .note');
+    let iconDrag = null;
+
+    function clearSelection() {
+      icons.forEach(i => i.classList.remove('selected'));
+    }
+
+    function activateIcon(icon) {
+      if (icon.dataset.open) openWindow(icon.dataset.open);
+      else if (icon.dataset.url) openExternal(icon.dataset.url);
+    }
+
+    icons.forEach(icon => {
+      icon.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        clearSelection();
+        icon.classList.add('selected');
+        iconDrag = {
+          icon,
+          startMouseX: e.clientX,
+          startMouseY: e.clientY,
+          startLeft: icon.offsetLeft,
+          startTop: icon.offsetTop,
+          moved: false
+        };
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      icon.addEventListener('dblclick', () => activateIcon(icon));
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!iconDrag) return;
+      const dx = e.clientX - iconDrag.startMouseX;
+      const dy = e.clientY - iconDrag.startMouseY;
+      if (!iconDrag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      iconDrag.moved = true;
+      const icon = iconDrag.icon;
+      icon.classList.add('dragging');
+      let x = iconDrag.startLeft + dx;
+      let y = iconDrag.startTop + dy;
+      x = Math.max(0, Math.min(desktop.clientWidth - icon.offsetWidth, x));
+      y = Math.max(0, Math.min(desktop.clientHeight - icon.offsetHeight, y));
+      icon.style.left = x + 'px';
+      icon.style.top = y + 'px';
+      icon.style.right = 'auto';
+      icon.style.bottom = 'auto';
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (iconDrag) iconDrag.icon.classList.remove('dragging');
+      iconDrag = null;
+    });
+
+    document.addEventListener('mousedown', e => {
+      if (!e.target.closest('.icon, .note')) clearSelection();
+    });
+
+    // ── DEFAULT LAYOUT ON LANDING: "About me" + "Product design" flank the badge ──
+    // Wallpaper is 3840x2160 (background-size: contain); the badge spans x 1359–2507 in that image.
+    if (window.innerWidth >= 1280) {
+      const W = window.innerWidth, H = window.innerHeight;
+      const s = Math.min(W / 3840, H / 2160);
+      const offX = (W - 3840 * s) / 2;
+      const badgeL = offX + 1359 * s, badgeR = offX + 2507 * s;
+      const gap = 16, sideIcons = 130;
+      const place = (id, left, top, w, h) => {
+        const win = document.getElementById(id);
+        Object.assign(win.style, { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+        openWindow(id);
+      };
+      const aboutW = Math.min(590, badgeL - gap - sideIcons);
+      place('win-about', badgeL - gap - aboutW, Math.round(H * 0.3), aboutW, Math.min(405, H * 0.45));
+      const prodW = Math.min(610, W - sideIcons - (badgeR + gap));
+      place('win-product', badgeR + gap, Math.round(H * 0.45), prodW, Math.min(415, H * 0.45));
+    }
+  </script>
+</body>
+</html>

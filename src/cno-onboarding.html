@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNO Onboarding Flow — Case Study</title>
+
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-pro.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/case-study.css">
+</head>
+
+<body class="body-wrapper body-about-us cno" id="top">
+    <nav class="dock" id="dock" aria-label="Sections">
+        <a href="#top" class="on">Overview</a>
+        <a href="#problem">Problem</a>
+        <a href="#research">Research</a>
+        <a href="#principles">Principles</a>
+        <a href="#lowfi">Low-fi</a>
+        <a href="#screens">Screens</a>
+    </nav>
+
+    <main>
+        <section class="page-title-area">
+            <div class="container large">
+                <div class="page-title-area-inner section-spacing-top">
+                    <div class="page-title-wrapper">
+                        <h2 class="page-title long">Concert Network Observability onboarding flow</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="work-details-area">
+            <div class="work-details-area-inner">
+
+                <!-- OVERVIEW -->
+                <div class="wrap overview">
+                    <div class="tags">
+                        <span class="tag"><b>Type</b> SaaS web app</span>
+                        <span class="tag"><b>Role</b> Product Designer</span>
+                        <span class="tag wip"><b>Status</b> Ongoing</span>
+                    </div>
+
+                    <div class="about">
+                        <p class="label">About this project</p>
+                        <p class="lead">This onboarding flow is designed to help <span class="m">first time sign-up users to quickly see the</span> values inside CNO <span class="m">and set up their environment by</span> minimal actions.</p>
+                        <div class="link-row">
+                            <a class="btn-dark" href="#problem">View Problem</a>
+                            <a class="btn-dark" href="#principles">View Design Principles</a>
+                            <a class="btn-dark" href="#screens">View Screens</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wrap">
+
+                    <figure class="tile reveal" style="margin-bottom: 120px;">
+                        <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/Welcome-set%20up%20metrics.png" alt="CNO product overview"></span>
+                    </figure>
+
+                    <!-- 01 PROBLEM -->
+                    <div class="block reveal" id="problem">
+                        <div class="sec-head">
+                            <h2><span class="num">01/</span> The problem</h2>
+                            <p>Lengthy and overwhelming onboarding process.</p>
+                        </div>
+                        <div class="cards" style="--n: 3;">
+                            <div class="card">
+                                <p class="t">Setup before value</p>
+                                <p>CNO's onboarding experience required new trial users to complete multiple setup tasks before they could experience the platform's value.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Two products to configure</p>
+                                <p>Users were expected to configure both Metrics &amp; Flow monitoring and Synthetic Testing, each involving several steps and technical decisions.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">Overwhelming for first-timers</p>
+                                <p>For first-time users, this created a lengthy and overwhelming onboarding process that increased cognitive load and delayed the moment when meaningful insights became visible.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 02 OBJECTIVES -->
+                    <div class="part reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">02/</span> Our objectives</h2>
+                            <p>What we expect users to do at first-time onboarding: learn CNO's value as quickly as possible, in three stages.</p>
+                        </div>
+                        <div class="objs">
+                            <div class="obj">
+                                <span class="obj-n">01</span>
+                                <h3>Set up metrics and flow</h3>
+                                <p>Direct, manage and monitor thousands of devices in real time.</p>
+                                <ol><li>Deploy network collector</li><li>Add devices to collector</li></ol>
+                                <figure class="obj-img"><span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/metrics-steps.png" alt="Set up metrics steps" loading="lazy" decoding="async"></span></figure>
+                            </div>
+                            <div class="obj">
+                                <span class="obj-n">02</span>
+                                <h3>Set up Synthetics</h3>
+                                <p>Create a synthetic test with private or public hosts to see data about your network.</p>
+                                <ol><li>Add private location and host</li><li>Create synthetics test</li></ol>
+                                <figure class="obj-img"><span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/synthetics-steps.png" alt="Set up synthetics steps" loading="lazy" decoding="async"></span></figure>
+                            </div>
+                            <div class="obj">
+                                <span class="obj-n">03</span>
+                                <h3>Learning path</h3>
+                                <p>Once both are set up, users learn SevOne's AHA moments through the learning path and convert to a paid plan.</p>
+                                <ol><li>Learn the key moments</li><li>Convert from trial</li></ol>
+                                <figure class="obj-img"><span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/learning-path-obj.png" alt="Learning path" loading="lazy" decoding="async"></span></figure>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 03 RESEARCH -->
+                    <div class="block reveal part" id="research">
+                        <div class="sec-head">
+                            <h2><span class="num">03/</span> Research</h2>
+                            <p>Let's see how other IBM products did it. After knowing the task and objectives, I started mapping out onboarding flows from other IBM products.</p>
+                        </div>
+                        <figure class="tile">
+                            <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/as-is-flows.png" alt="Instana and Cognos Analytics as-is flows"></span>
+                            <figcaption class="cap"><p>As-is flows of IBM Instana and IBM Cognos Analytics.</p></figcaption>
+                        </figure>
+                        <div class="cards" style="--n: 2; margin-top: 24px;">
+                            <div class="card">
+                                <p class="t">IBM Instana</p>
+                                <p class="q">Full page onboarding tasks</p>
+                                <p>IBM Instana has a full page of onboarding tasks to help users first time onboarding. Tasks include walk-me tour and video tutorials.</p>
+                            </div>
+                            <div class="card">
+                                <p class="t">IBM Cognos Analytics</p>
+                                <p class="q">3 levels of onboarding journeys based on user profile</p>
+                                <p>IBM Cognos Analytics flow were experimenting 3 levels of onboarding journeys based on user profile. This approach provides variety of onboarding solutions but also at the same time could raise development cost.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 04 INSIGHT -->
+                    <div class="block orange reveal" id="insight">
+                        <span class="mark">Key insight</span>
+                        <div class="sec-head">
+                            <h2><span class="num">04/</span> Insight</h2>
+                            <p>During discovery, I realized that first-time trial users are not yet our customers. They're evaluators. Their goal isn't to learn every feature, but to quickly determine whether the product delivers value.</p>
+                        </div>
+                        <p class="statement">Trial users are evaluators, not customers. <span>The onboarding experience was to help users reach that answer as quickly as possible.</span></p>
+                        <div class="dots" aria-hidden="true"></div>
+                    </div>
+
+                    <!-- 05 DESIGN PRINCIPLES -->
+                    <div class="part reveal" id="principles">
+                        <div class="sec-head">
+                            <h2><span class="num">05/</span> Design principles</h2>
+                            <p>As soon as I realised designers not only design pretty interfaces, we also act as product sales. The end goal is always to sell the product we built.</p>
+                        </div>
+                        <div class="cards" style="--n: 3;">
+                            <div class="card c1" style="min-height: 420px;">
+                                <p class="step">Guidance</p>
+                                <img class="icon" src="assets/casestudy/CNO-onboarding/images/p-guidance.png" alt="">
+                                <p><b>Linear progression:</b> Guide users through one onboarding path at a time.</p>
+                            </div>
+                            <div class="card c2" style="min-height: 420px;">
+                                <p class="step">Maximum value</p>
+                                <img class="icon" src="assets/casestudy/CNO-onboarding/images/p-value.png" alt="">
+                                <p><b>Minimal actions, maximum value:</b> Reduce setup effort before users see meaningful results.</p>
+                            </div>
+                            <div class="card c3" style="min-height: 420px;">
+                                <p class="step">Flexibility</p>
+                                <img class="icon" src="assets/casestudy/CNO-onboarding/images/p-flex.png" alt="">
+                                <p><b>Flexible entry points:</b> Allow users to start with the workflow most relevant to their needs and continue onboarding later from the dashboard.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 06 LOW-FI EXPLORE -->
+                    <div class="block reveal part" id="lowfi">
+                        <div class="sec-head">
+                            <h2><span class="num">06/</span> Low-fi explore</h2>
+                            <p>Putting together all the findings, I started with low-fi designs, then mapped out the user flow to visualize how it works based on the design principles above.</p>
+                        </div>
+                        <figure class="tile">
+                            <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/lowfi.png" alt="Low-fi designs"></span>
+                            <figcaption class="cap"><small>Low-fi</small><span>Early screens</span></figcaption>
+                        </figure>
+                        <figure class="tile" style="margin-top: 32px;">
+                            <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/flow-map.png" alt="Onboarding flow map"></span>
+                            <figcaption class="cap"><small>Flow map</small><span>One-time and recurring onboarding</span></figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- 07 DESIGN SCREENS -->
+                    <div class="part reveal" id="screens">
+                        <div class="sec-head">
+                            <h2><span class="num">07/</span> Design screens</h2>
+                            <p>Ongoing. One welcome modal lets users choose where to start, then a guided wizard takes them through one task at a time. Click a screen to enlarge it.</p>
+                        </div>
+
+                        <!-- flow at a glance -->
+                        <div class="ux-map" role="img" aria-label="User flow: welcome modal, then either Metrics and Flow (deploy collector, add devices) or Synthetics (add location and agent, create test), then the learning path">
+                            <div class="ux-node"><b>Welcome modal</b><small>Choose where to start</small></div>
+                            <span class="ux-arrow" aria-hidden="true">&rarr;</span>
+                            <div class="ux-branches">
+                                <div class="ux-branch"><em>Path A</em><span>Metrics &amp; Flow</span><i aria-hidden="true">&rarr;</i><span>1 Deploy collector</span><i aria-hidden="true">&rarr;</i><span>2 Add devices</span></div>
+                                <div class="ux-branch"><em>Path B</em><span>Synthetics</span><i aria-hidden="true">&rarr;</i><span>1 Add location and agent</span><i aria-hidden="true">&rarr;</i><span>2 Create test</span></div>
+                            </div>
+                            <span class="ux-arrow" aria-hidden="true">&rarr;</span>
+                            <div class="ux-node light"><b>Learning path</b><small>Continue from the dashboard</small></div>
+                        </div>
+
+                        <!-- PATH A -->
+                        <div class="ux-lane">
+                            <div class="ux-lane-head">
+                                <span class="ux-badge">Path A</span>
+                                <h3>Set up metrics and flow</h3>
+                                <p>Flexible starting point: users pick Metrics &amp; Flow in the welcome modal, then follow two guided steps.</p>
+                            </div>
+                            <div class="ux-steps">
+                                <figure class="tile ux-step">
+                                    <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/Welcome-set%20up%20metrics.png" alt="Welcome modal with Set up metrics and flow selected" loading="lazy" decoding="async"></span>
+                                    <figcaption class="cap"><small>Start</small><span>Welcome modal</span><p>Choose &ldquo;Set up metrics and flow&rdquo;. The modal lists both steps and the time each takes.</p></figcaption>
+                                </figure>
+                                <figure class="tile ux-step">
+                                    <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/deploy-collector.png" alt="Deploy collector wizard" loading="lazy" decoding="async"></span>
+                                    <figcaption class="cap"><small>Step 1</small><span>Deploy collector</span><p>Pick a deployment type and copy the command into your machine.</p></figcaption>
+                                </figure>
+                                <figure class="tile ux-step">
+                                    <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/add-devices.png" alt="Add devices wizard" loading="lazy" decoding="async"></span>
+                                    <figcaption class="cap"><small>Step 2</small><span>Add devices</span><p>Scan a subnet or add a single device.</p></figcaption>
+                                </figure>
+                            </div>
+                        </div>
+
+                        <!-- PATH B -->
+                        <div class="ux-lane">
+                            <div class="ux-lane-head">
+                                <span class="ux-badge">Path B</span>
+                                <h3>Create a synthetic test</h3>
+                                <p>Users pick Synthetics in the welcome modal. A private location and agent is checked by default, which adds one extra step.</p>
+                            </div>
+                            <div class="ux-steps">
+                                <figure class="tile ux-step">
+                                    <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/Welcome-create%20synthetics%20test-add%20location%20and%20agent.png" alt="Welcome modal with Create synthetic tests selected and the private location checkbox checked" loading="lazy" decoding="async"></span>
+                                    <figcaption class="cap"><small>Start</small><span>Welcome modal</span><p>Choose &ldquo;Create synthetic tests&rdquo;. &ldquo;Add a private location and agent&rdquo; is checked by default.</p></figcaption>
+                                </figure>
+                                <figure class="tile ux-step">
+                                    <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/add-location.png" alt="Add location and agent wizard" loading="lazy" decoding="async"></span>
+                                    <figcaption class="cap"><small>Step 1</small><span>Add location and agent</span><p>Shown when the box is checked, so internal tests can run from a private agent.</p></figcaption>
+                                </figure>
+                                <figure class="tile ux-step">
+                                    <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/create-test.png" alt="Create synthetics test wizard" loading="lazy" decoding="async"></span>
+                                    <figcaption class="cap"><small>Step 2</small><span>Create test</span><p>Set up the test and see data about your network.</p></figcaption>
+                                </figure>
+                            </div>
+
+                            <div class="ux-alt">
+                                <div class="split">
+                                    <div class="text">
+                                        <p class="ux-kicker">Alternative route</p>
+                                        <h3>Uncheck the box to use public hosts</h3>
+                                        <p>SevOne offers free public hosts and test data, so users can see results before they set up a private environment. The modal tells them &ldquo;Your test will run in public agents&rdquo;, and the wizard skips straight to creating the test.</p>
+                                    </div>
+                                    <figure class="tile"><span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/synthetics-public.png" alt="Welcome modal with the private location checkbox unchecked" loading="lazy" decoding="async"></span></figure>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 08 LEARNING PATH -->
+                    <div class="block reveal part">
+                        <div class="sec-head">
+                            <h2><span class="num">08/</span> Learning path</h2>
+                            <p>After setup, users continue with a learning path that surfaces CNO's key moments and leads toward a paid plan.</p>
+                        </div>
+                        <figure class="tile">
+                            <span class="img" data-zoom><img src="assets/casestudy/CNO-onboarding/images/learning-path.png" alt="Learning path designs"></span>
+                        </figure>
+                    </div>
+
+                    <!-- 09 WHAT'S NEXT -->
+                    <div class="block reveal">
+                        <div class="sec-head">
+                            <h2><span class="num">09/</span> What's next</h2>
+                            <p>This is an ongoing project.</p>
+                        </div>
+                        <p class="statement">Work on this project is paused and will restart soon. <span>I'll update this case study as it progresses.</span></p>
+                    </div>
+
+                </div>
+                <div class="page-bottom"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/case-study.js"></script>
+</body>
+
+</html>

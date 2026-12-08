@@ -1,0 +1,12 @@
+// Carbon styles. The reset and font-face output is off because index.css
+// already handles the page reset and loads IBM Plex.
+// The theme is always Gray 10 (light).
+@use "@carbon/styles/scss/config" with (
+  $css--reset: false,
+  $css--font-face: false
+);
+@use "@carbon/styles/scss/themes";
+@use "@carbon/styles/scss/theme" with (
+  $theme: themes.$g10
+);
+@use "@carbon/styles";
